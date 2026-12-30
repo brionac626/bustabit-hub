@@ -56,19 +56,19 @@
 
 ---
 
-### M2 — 即時同步與核心可玩循環（⏭️ 下一步｜📌 推送節點 2）
-- **涵蓋倉庫**：`bustabit-backend`、`bustabit-frontend`
+### M2 — 即時同步與核心可玩循環（✅ 已完成｜📌 待確認推送節點 2）
+- **涵蓋倉庫**：`bustabit-backend`（`2a0574b`）、`bustabit-frontend`（`17160f6`）
 - **交付物**：
-  - 後端：WS Hub、NTP 時鐘偏移校準、重連快照、簡易遊客/帳號 Auth API。
-  - 前端：WS 自動重連客戶端、60fps `CrashCanvas`（Retina DPR、動態 Nice Numbers 座標軸、背景分頁補算）、下注與手動/自動跳車面板、即時玩家榜、歷史爆點橫條。
+  - [x] 後端：`internal/auth`（遊客／帳號登入、SHA-256 Token 雜湊與歡迎金帳本入帳）、`internal/ws`（`coder/websocket` Hub、`clock:ping/pong`、重連 `round:snapshot`、慢連線隔離）、`internal/httpapi`（CORS 與 REST/WS 路由）。
+  - [x] 前端：WS 自動重連客戶端、最小 RTT `ClockSync`、60fps `CrashCanvas`（Retina DPR、1-2-5 Nice Numbers 動態軸、背景分頁補算）、`BetPanel`（下注／預約／手動與自動跳車）、`PlayersTable`、`HistoryBar`、原生 `<dialog>` `AuthDialog`。
 - **驗收標準（DoD）**：
-  - 同時開啟 3 個以上瀏覽器分頁，曲線同步誤差 `< 50ms`。
-  - 按下 F5 重整或短暫斷網重連後無縫恢復當局狀態與個人注單。
-  - `WAITING` / `RUNNING` 期間網路封包零洩漏爆點與當局 Hash。
+  - [x] 同時開啟 3 個 WebSocket 連線／瀏覽器分頁，實測 `round:started` 抵達時間差 **`50.525µs`**（遠小於 `< 50ms` 門檻），3 分頁皆同步顯示 `線上 3 人` 與相同回合狀態。
+  - [x] 按下 F5 重整或短暫斷網重連後，透過 `round:snapshot` 無縫恢復帳號、餘額、當局進行中狀態與個人注單。
+  - [x] `WAITING` / `RUNNING` 期間 WS 與 REST（`GET /api/v1/rounds`、`GET /api/v1/rounds/{id}`）封包零洩漏爆點與當局 `gameHash`，且瀏覽器實測 `0` console error。
 
 ---
 
-### M3 — 雙向出入金整合與帳務閉環（⏳ 規劃中）
+### M3 — 雙向出入金整合與帳務閉環（⏭️ 下一步）
 - **涵蓋倉庫**：`bustabit-backend`、`bustabit-frontend`
 - **交付物**：
   - 後端：`MockPayServiceAdapter` 透過 `pkg/mockpay` 全面串接 `payment-mock-service`（Deposit + Payout）、`/api/v1/webhooks/payment` HMAC-SHA256 驗章與 `eventId` 冪等去重、出金凍結與失敗自動補償退款。

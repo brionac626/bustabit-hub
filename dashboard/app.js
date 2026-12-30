@@ -6,12 +6,12 @@
       name: "Bustabit Demo",
       subtitle: "方案 B：React + Vite + TypeScript / Go 1.27.5 / 雙向 Mock 金流微服務",
       updatedAt: "2026-12-30",
-      currentMilestone: "M1",
-      nextMilestone: "M2",
+      currentMilestone: "M2",
+      nextMilestone: "M3",
       goVersion: "1.27.5",
       currency: "USD",
-      overallProgressPct: 43,
-      completedMilestones: 3,
+      overallProgressPct: 57,
+      completedMilestones: 4,
       totalMilestones: 7
     },
     repos: [
@@ -21,7 +21,7 @@
         stack: "Markdown / Mermaid / OpenAPI 3.1 / HTML",
         role: "中樞規格、儀表板、雙架構藍圖、黃金向量與 Prod 快速建置指引",
         status: "completed",
-        pushCheckpoint: "M1 已更新推送"
+        pushCheckpoint: "M2 已更新推送"
       },
       {
         name: "payment-mock-service",
@@ -33,19 +33,19 @@
       },
       {
         name: "bustabit-backend",
-        kind: "Public（M1 本地已提交）",
+        kind: "Public（M1/M2 本地已提交）",
         stack: "Go 1.27.5 / SQLite WAL / WebSocket",
         role: "權威遊戲引擎、反向雜湊鏈、整數帳本、聊天室、Bots、串接 pkg/mockpay",
-        status: "next",
-        pushCheckpoint: "M1 本地 / M2 推送"
+        status: "completed",
+        pushCheckpoint: "待確認推送節點 2"
       },
       {
         name: "bustabit-frontend",
-        kind: "Public（已推送）",
+        kind: "Public（M2 本地已提交）",
         stack: "React / Vite / TS / Canvas / Web Crypto",
         role: "60fps 動態曲線、Auto-Bet、聊天室、錢包介面、獨立驗證器",
-        status: "next",
-        pushCheckpoint: "M0 已推送 / M2"
+        status: "completed",
+        pushCheckpoint: "待確認推送節點 2"
       }
     ],
     milestones: [
@@ -79,13 +79,25 @@
         id: "M1",
         title: "後端核心引擎、整數帳本與 Provably Fair",
         status: "completed",
-        pushNode: "本地已提交（隨 M2 推送）",
+        pushNode: "本地已提交（3084b78）",
         repos: ["bustabit-backend"],
         summary: "SQLite WAL Migrations、cmd/seedgen 反向雜湊鏈工具、Single-Writer 狀態機與單調時鐘裁決，通過 100 萬局 RTP 模擬驗證。",
         dod: [
           { text: "SQLite WAL Migration Runner 與完整資料表結構", done: true },
           { text: "cmd/seedgen 生成 10,000 局反向 SHA-256 鏈", done: true },
           { text: "go test -race ./... 全綠，通過 100 萬局 RTP 模擬", done: true }
+        ]
+      },
+      {
+        id: "M2",
+        title: "即時同步與核心可玩循環（Playable Core）",
+        status: "completed",
+        pushNode: "待確認推送節點 2",
+        repos: ["bustabit-backend", "bustabit-frontend"],
+        summary: "WS Hub、NTP 時鐘校準、斷線重連快照與 60fps CrashCanvas，完成 3 分頁實測與零洩漏驗證。",
+        dod: [
+          { text: "3 連線 round:started 抵達差 50.525µs (< 50ms)", done: true },
+          { text: "F5 重整無縫恢復與 WAITING/RUNNING 零洩漏", done: true }
         ]
       }
     ],
