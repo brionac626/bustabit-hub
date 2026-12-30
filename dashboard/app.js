@@ -6,46 +6,46 @@
       name: "Bustabit Demo",
       subtitle: "方案 B：React + Vite + TypeScript / Go 1.27.5 / 雙向 Mock 金流微服務",
       updatedAt: "2026-12-30",
-      currentMilestone: "M0",
-      nextMilestone: "M0.5",
+      currentMilestone: "M0.5",
+      nextMilestone: "M1",
       goVersion: "1.27.5",
       currency: "USD",
-      overallProgressPct: 14,
-      completedMilestones: 1,
+      overallProgressPct: 29,
+      completedMilestones: 2,
       totalMilestones: 7
     },
     repos: [
       {
         name: "bustabit-hub",
-        kind: "新建（本地）",
+        kind: "Public（已推送）",
         stack: "Markdown / Mermaid / OpenAPI 3.1 / HTML",
         role: "中樞規格、儀表板、雙架構藍圖、黃金向量與 Prod 快速建置指引",
         status: "completed",
-        pushCheckpoint: "M0（待確認遠端）"
+        pushCheckpoint: "M0 已推送"
       },
       {
         name: "payment-mock-service",
-        kind: "既有擴充（策略 B）",
+        kind: "Public（策略 B 擴充）",
         stack: "Go 1.27.5 / Echo v4 / Memory·SQLite·PG",
-        role: "獨立雙向 Mock 金流微服務（Pay-in v1 + M0.5 新增 Payout 出金）",
-        status: "next",
-        pushCheckpoint: "M0.5（PR/推送）"
+        role: "獨立雙向 Mock 金流微服務（Pay-in v1 + M0.5 Payout 出金）",
+        status: "completed",
+        pushCheckpoint: "PR #1（待審閱合併）"
       },
       {
         name: "bustabit-backend",
-        kind: "新建（本地）",
+        kind: "Public（已推送）",
         stack: "Go 1.27.5 / SQLite WAL / WebSocket",
         role: "權威遊戲引擎、反向雜湊鏈、整數帳本、聊天室、Bots、串接 pkg/mockpay",
-        status: "in_progress",
-        pushCheckpoint: "M0 / M2（待確認遠端）"
+        status: "next",
+        pushCheckpoint: "M0 已推送 / M2"
       },
       {
         name: "bustabit-frontend",
-        kind: "新建（本地）",
+        kind: "Public（已推送）",
         stack: "React / Vite / TS / Canvas / Web Crypto",
         role: "60fps 動態曲線、Auto-Bet、聊天室、錢包介面、獨立驗證器",
         status: "in_progress",
-        pushCheckpoint: "M0 / M2（待確認遠端）"
+        pushCheckpoint: "M0 已推送 / M2"
       }
     ],
     milestones: [
@@ -53,7 +53,7 @@
         id: "M0",
         title: "初始化、契約定案與儀表板骨架",
         status: "completed",
-        pushNode: "推送節點 1",
+        pushNode: "已推送 (Public)",
         repos: ["bustabit-hub", "bustabit-backend", "bustabit-frontend"],
         summary: "對齊 Go 1.27.5 工具鏈，建立跨倉 API/WS/Payout 契約、黃金數學測試向量、雙架構文件與互動儀表板。",
         dod: [
@@ -61,6 +61,18 @@
           { text: "產出雙架構文件與 MVP→Prod 遷移指引", done: true },
           { text: "定案 OpenAPI 3.1 / WS / Payout 契約", done: true },
           { text: "Go 與 TS 通過同一份黃金測試向量", done: true }
+        ]
+      },
+      {
+        id: "M0.5",
+        title: "payment-mock-service 擴充 Payout（出金）模組",
+        status: "completed",
+        pushNode: "PR #1 已建立",
+        repos: ["payment-mock-service"],
+        summary: "新增獨立 Payout API、三套 Store、Console UI 與零依賴 pkg/mockpay SDK，保留 v1 Pay-in 100% 相容。",
+        dod: [
+          { text: "00002_payouts.sql 與 memory/sqlite/postgres Store 實作", done: true },
+          { text: "compat_v1_test.go 與全套 go test -race ./... 100% 通過", done: true }
         ]
       }
     ],

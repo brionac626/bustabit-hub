@@ -6,7 +6,7 @@
 
 ## 1. Milestone 詳細清單
 
-### M0 — 初始化、契約定案與儀表板骨架（✅ 已完成｜📌 推送節點 1）
+### M0 — 初始化、契約定案與儀表板骨架（✅ 已完成｜📌 推送節點 1 已推送）
 - **涵蓋倉庫**：`bustabit-hub`、`bustabit-backend`、`bustabit-frontend`
 - **交付物**：
   - [x] 環境確認與鎖定 **Go `1.27.5`** 工具鏈（`GOTOOLCHAIN=auto`）。
@@ -22,22 +22,22 @@
 
 ---
 
-### M0.5 — `payment-mock-service` 擴充 Payout（出金）模組（⏭️ 下一步｜策略 B）
-- **涵蓋倉庫**：`payment-mock-service`（Go `1.27.5`）
+### M0.5 — `payment-mock-service` 擴充 Payout（出金）模組（✅ 已完成｜[PR #1](https://github.com/brionac626/payment-mock-service/pull/1)）
+- **涵蓋倉庫**：[`payment-mock-service`](https://github.com/brionac626/payment-mock-service)（Go `1.27.5`）
 - **交付物**：
-  - 新增 `00002_payouts.sql`（SQLite 與 PostgreSQL）並擴充 `memory` / `sqlite` / `postgres` 三套 Store 與 `storetest` 一致性測試。
-  - 新增商戶端點：`POST /api/v1/payouts`、`GET /api/v1/payouts`、`GET /api/v1/payouts/:payoutId`、`POST /api/v1/payouts/:payoutId/simulate`。
-  - 支援狀態機 `PENDING → PROCESSING → SUCCEEDED | FAILED`、冪等鍵、持久化 Outbox Webhook（`payout.processing` / `payout.succeeded` / `payout.failed`）與故障注入。
-  - 擴充零依賴 Go SDK `pkg/mockpay`（Payout 方法與 Webhook 解析）與 `/console` UI 列表。
-  - 新增 `bustabit` 商戶設定範例（`USD`）。
+  - [x] 新增 `00002_payouts.sql`（SQLite 與 PostgreSQL）並擴充 `memory` / `sqlite` / `postgres` 三套 Store 與 `storetest` 一致性測試。
+  - [x] 新增商戶端點：`POST /api/v1/payouts`、`GET /api/v1/payouts`、`GET /api/v1/payouts/:payoutId`、`POST /api/v1/payouts/:payoutId/simulate`。
+  - [x] 支援狀態機 `PENDING → PROCESSING → SUCCEEDED | FAILED`、冪等鍵、持久化 Outbox Webhook（`payout.processing` / `payout.succeeded` / `payout.failed`）與故障注入。
+  - [x] 擴充零依賴 Go SDK `pkg/mockpay`（Payout 方法與 Webhook 解析）與 `/console` UI 列表。
+  - [x] 新增 `bustabit` 商戶設定範例（`USD`）。
 - **驗收標準（DoD）**：
-  - 既有 `compat_v1_test.go` 與全套 `go test -race ./...` 100% 通過（零破壞 v1 相容性）。
-  - 三種 Storage Driver 皆通過 Payout 狀態機與 Outbox 重簽/重試測試。
-  - `pkg/mockpay` 維持零外部依賴（僅使用 Go 標準庫）。
+  - [x] 既有 `compat_v1_test.go` 與全套 `go test -race ./...` 100% 通過（零破壞 v1 相容性）。
+  - [x] 三種 Storage Driver（`memory` / `sqlite` / `postgres`）皆通過 Payout 狀態機與 Outbox 重簽/重試測試（本機通過 `memory`/`sqlite` 與 `postgres` 編譯；GitHub Actions CI 於 `postgres:16-alpine` 實測通過，且 `docker` 建置通過）。
+  - [x] `pkg/mockpay` 維持零外部依賴（僅使用 Go 標準庫）。
 
 ---
 
-### M1 — 後端核心引擎、整數帳本與 Provably Fair（⏳ 規劃中）
+### M1 — 後端核心引擎、整數帳本與 Provably Fair（⏭️ 下一步）
 - **涵蓋倉庫**：`bustabit-backend`
 - **交付物**：
   - SQLite WAL Migration Runner 與完整表結構（`users`, `rounds`, `bets`, `ledger_entries`, `wallet_txs`, `webhook_events`, `chat_messages`, `hash_chain`）。
