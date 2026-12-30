@@ -6,23 +6,23 @@
       name: "Bustabit Demo",
       subtitle: "方案 B：React + Vite + TypeScript / Go 1.27.5 / 雙向 Mock 金流微服務",
       updatedAt: "2026-12-30",
-      currentMilestone: "M2",
-      nextMilestone: "M3",
+      currentMilestone: "M3",
+      nextMilestone: "M4",
       goVersion: "1.27.5",
       currency: "USD",
-      overallProgressPct: 57,
-      completedMilestones: 4,
+      overallProgressPct: 71,
+      completedMilestones: 5,
       totalMilestones: 7
     },
     repos: [
       {
         name: "bustabit-hub",
-        kind: "Public（已推送）",
+        kind: "Public（本地已更新 M3）",
         stack: "Markdown / Mermaid / OpenAPI 3.1 / HTML",
         role: "中樞規格、儀表板、雙架構藍圖、黃金向量與 Prod 快速建置指引",
         status: "completed",
         branch: "main",
-        pushCheckpoint: "M2 推送節點 2 已同步"
+        pushCheckpoint: "M3 文件本地已更新（待推送）"
       },
       {
         name: "payment-mock-service",
@@ -35,21 +35,21 @@
       },
       {
         name: "bustabit-backend",
-        kind: "Public（已推送）",
+        kind: "Public（本地已提交 M3）",
         stack: "Go 1.27.5 / SQLite WAL / WebSocket",
         role: "權威遊戲引擎、反向雜湊鏈、整數帳本、聊天室、Bots、串接 pkg/mockpay",
         status: "completed",
         branch: "main",
-        pushCheckpoint: "節點 2 已推送 (59498a4)"
+        pushCheckpoint: "M3 本地 ba2ad55（遠端 59498a4）"
       },
       {
         name: "bustabit-frontend",
-        kind: "Public（已推送）",
+        kind: "Public（本地已提交 M3）",
         stack: "React / Vite / TS / Canvas / Web Crypto",
         role: "60fps 動態曲線、Auto-Bet、聊天室、錢包介面、獨立驗證器",
         status: "completed",
         branch: "main",
-        pushCheckpoint: "節點 2 已推送 (17160f6)"
+        pushCheckpoint: "M3 本地 ce1b44c（遠端 17160f6）"
       }
     ],
     milestones: [
@@ -58,14 +58,33 @@
         title: "初始化、契約定案與儀表板骨架",
         status: "completed",
         pushNode: "已推送 (Public)",
-        repos: ["bustabit-hub", "bustabit-backend", "bustabit-frontend"],
+        repos: [
+          "bustabit-hub",
+          "bustabit-backend",
+          "bustabit-frontend"
+        ],
         summary: "對齊 Go 1.27.5 工具鏈，建立跨倉 API/WS/Payout 契約、黃金數學測試向量、雙架構文件與互動儀表板，並完成前後端核心數學對拍測試。",
         dod: [
-          { text: "驗證並鎖定 Go 1.27.5 工具鏈（GOTOOLCHAIN=auto）", done: true },
-          { text: "產出 product spec、ADRs、MVP 與 Prod 雙架構圖、MVP→Prod 遷移指引", done: true },
-          { text: "定案 api-openapi.yaml、ws-protocol.md、mock-payment-spec.md（含 Payout 規格）", done: true },
-          { text: "建立 MD + 靜態 HTML 互動儀表板（讀取 progress.json）", done: true },
-          { text: "Go 與 TS 雙邊通過同一份 game-math-and-vectors.json 黃金測試向量", done: true }
+          {
+            text: "驗證並鎖定 Go 1.27.5 工具鏈（GOTOOLCHAIN=auto）",
+            done: true
+          },
+          {
+            text: "產出 product spec、ADRs、MVP 與 Prod 雙架構圖、MVP→Prod 遷移指引",
+            done: true
+          },
+          {
+            text: "定案 api-openapi.yaml、ws-protocol.md、mock-payment-spec.md（含 Payout 規格）",
+            done: true
+          },
+          {
+            text: "建立 MD + 靜態 HTML 互動儀表板（讀取 progress.json）",
+            done: true
+          },
+          {
+            text: "Go 與 TS 雙邊通過同一份 game-math-and-vectors.json 黃金測試向量",
+            done: true
+          }
         ]
       },
       {
@@ -73,14 +92,31 @@
         title: "payment-mock-service 擴充 Payout（出金）模組",
         status: "completed",
         pushNode: "PR #1 已合併 (bfc69e2)",
-        repos: ["payment-mock-service"],
+        repos: [
+          "payment-mock-service"
+        ],
         summary: "採策略 B 擴充既有金流微服務新增獨立 Payout API（PENDING → PROCESSING → SUCCEEDED / FAILED）、三套 Store、Console UI 與零依賴 pkg/mockpay SDK，保留 v1 Pay-in 100% 相容。",
         dod: [
-          { text: "新增 00002_payouts.sql（SQLite & Postgres）與 memory/sqlite/postgres Store 實作", done: true },
-          { text: "實作 POST/GET /api/v1/payouts、simulate 與 console 列表端點", done: true },
-          { text: "擴充 pkg/mockpay（維持零外部依賴）與 Payout Webhook 驗章解析", done: true },
-          { text: "既有 compat_v1_test.go 與全套 go test -race ./... 100% 通過", done: true },
-          { text: "新增 bustabit 商戶範例設定（USD）", done: true }
+          {
+            text: "新增 00002_payouts.sql（SQLite & Postgres）與 memory/sqlite/postgres Store 實作",
+            done: true
+          },
+          {
+            text: "實作 POST/GET /api/v1/payouts、simulate 與 console 列表端點",
+            done: true
+          },
+          {
+            text: "擴充 pkg/mockpay（維持零外部依賴）與 Payout Webhook 驗章解析",
+            done: true
+          },
+          {
+            text: "既有 compat_v1_test.go 與全套 go test -race ./... 100% 通過",
+            done: true
+          },
+          {
+            text: "新增 bustabit 商戶範例設定（USD）",
+            done: true
+          }
         ]
       },
       {
@@ -88,14 +124,31 @@
         title: "後端核心引擎、整數帳本與 Provably Fair",
         status: "completed",
         pushNode: "已隨節點 2 推送 (3084b78)",
-        repos: ["bustabit-backend"],
+        repos: [
+          "bustabit-backend"
+        ],
         summary: "建置 SQLite WAL Migrations、cmd/seedgen 反向雜湊鏈工具、Single-Writer 回合狀態機與單調時鐘原子裁決，並通過 100 萬局 RTP 模擬驗證。",
         dod: [
-          { text: "SQLite WAL Migration Runner 與完整資料表結構", done: true },
-          { text: "cmd/seedgen 生成 10,000 局反向 SHA-256 鏈並匯入 DB", done: true },
-          { text: "Single-Writer 狀態機（WAITING → RUNNING → CRASHED）與單調時鐘跳車判定", done: true },
-          { text: "go test -race ./... 全綠，攔截雙重跳車與爆點後請求", done: true },
-          { text: "離線模擬 100 萬局驗證實測 RTP 貼近 99%（2.00x: 99.009%）", done: true }
+          {
+            text: "SQLite WAL Migration Runner 與完整資料表結構",
+            done: true
+          },
+          {
+            text: "cmd/seedgen 生成 10,000 局反向 SHA-256 鏈並匯入 DB",
+            done: true
+          },
+          {
+            text: "Single-Writer 狀態機（WAITING → RUNNING → CRASHED）與單調時鐘跳車判定",
+            done: true
+          },
+          {
+            text: "go test -race ./... 全綠，攔截雙重跳車與爆點後請求",
+            done: true
+          },
+          {
+            text: "離線模擬 100 萬局驗證實測 RTP 貼近 99%（2.00x: 99.009%）",
+            done: true
+          }
         ]
       },
       {
@@ -103,41 +156,86 @@
         title: "即時同步與核心可玩循環（Playable Core）",
         status: "completed",
         pushNode: "節點 2 已推送 (59498a4 / 17160f6)",
-        repos: ["bustabit-backend", "bustabit-frontend"],
+        repos: [
+          "bustabit-backend",
+          "bustabit-frontend"
+        ],
         summary: "串接 WebSocket 即時同步、NTP 時鐘偏移校準、斷線重連快照與 60fps Canvas 動態座標軸曲線，完成 3 分頁實測與零洩漏驗證。",
         dod: [
-          { text: "WS Hub、clock:ping/pong、round:snapshot 與簡易遊客/帳號 Auth", done: true },
-          { text: "60fps CrashCanvas（DPR、Nice Numbers 動態軸、背景分頁補算）", done: true },
-          { text: "開 3+ 分頁曲線同步誤差 < 50ms（實測 50.525µs），F5 重整無縫恢復", done: true },
-          { text: "WAITING / RUNNING 封包零洩漏爆點與當局 gameHash", done: true }
+          {
+            text: "WS Hub、clock:ping/pong、round:snapshot 與簡易遊客/帳號 Auth",
+            done: true
+          },
+          {
+            text: "60fps CrashCanvas（DPR、Nice Numbers 動態軸、背景分頁補算）",
+            done: true
+          },
+          {
+            text: "開 3+ 分頁曲線同步誤差 < 50ms（實測 50.525µs），F5 重整無縫恢復",
+            done: true
+          },
+          {
+            text: "WAITING / RUNNING 封包零洩漏爆點與當局 gameHash",
+            done: true
+          }
         ]
       },
       {
         id: "M3",
         title: "雙向出入金整合與帳務閉環",
-        status: "next",
-        pushNode: null,
-        repos: ["bustabit-backend", "bustabit-frontend"],
-        summary: "透過 pkg/mockpay 全面串接 payment-mock-service 入金與出金，驗證 HMAC Webhook 驗章、冪等去重與出金失敗自動補償退款。",
+        status: "completed",
+        pushNode: "本地已提交 (ba2ad55 / ce1b44c)",
+        repos: [
+          "bustabit-backend",
+          "bustabit-frontend"
+        ],
+        summary: "透過 pkg/mockpay 全面串接 payment-mock-service 入金與出金，完成 HMAC Webhook 驗章、單一交易冪等去重、出金凍結與失敗自動補償退款、WalletModal UI 及三服務即時 E2E 與帳本 100% 對帳。",
         dod: [
-          { text: "MockPayServiceAdapter 串接 Deposit Session 與 Payout 出金", done: false },
-          { text: "/api/v1/webhooks/payment 驗章、時間窗與 eventId 冪等表", done: false },
-          { text: "WalletModal 支援一鍵模擬、開啟 Mock Checkout、故障注入與流水表", done: false },
-          { text: "驗證重複派送與假簽章攔截，且帳本流水加總 100% 吻合餘額", done: false }
+          {
+            text: "MockPayAdapter 串接 Deposit Session 與 Payout 出金",
+            done: true
+          },
+          {
+            text: "/api/v1/webhooks/payment 驗章、時間窗與 eventId 冪等表",
+            done: true
+          },
+          {
+            text: "WalletModal 支援一鍵模擬、開啟 Mock Checkout、故障注入與流水表",
+            done: true
+          },
+          {
+            text: "驗證重複派送與假簽章攔截（401），且帳本流水加總 100% 吻合餘額（10/10 帳號）",
+            done: true
+          }
         ]
       },
       {
         id: "M4",
         title: "亮點功能全量整合",
-        status: "planned",
+        status: "next",
         pushNode: null,
-        repos: ["bustabit-backend", "bustabit-frontend"],
+        repos: [
+          "bustabit-backend",
+          "bustabit-frontend"
+        ],
         summary: "補齊即時聊天室、可配置虛擬玩家 Bots、Auto-Bet 策略面板與純前端 Web Crypto 獨立驗證器。",
         dod: [
-          { text: "即時聊天室：近 50 則存檔、Token Bucket 限流、XSS 淨化、>=10x 大獎播報", done: false },
-          { text: "可開關與調數量的虛擬玩家 Bots，與 20 名 Bots 同場維持 60fps", done: false },
-          { text: "Auto-Bet 策略（贏/輸調整百分比、止盈止損、最大局數）", done: false },
-          { text: "ProvablyFairModal 一鍵獨立驗證單局與回溯 N 局雜湊鏈", done: false }
+          {
+            text: "即時聊天室：近 50 則存檔、Token Bucket 限流、XSS 淨化、>=10x 大獎播報",
+            done: false
+          },
+          {
+            text: "可開關與調數量的虛擬玩家 Bots，與 20 名 Bots 同場維持 60fps",
+            done: false
+          },
+          {
+            text: "Auto-Bet 策略（贏/輸調整百分比、止盈止損、最大局數）",
+            done: false
+          },
+          {
+            text: "ProvablyFairModal 一鍵獨立驗證單局與回溯 N 局雜湊鏈",
+            done: false
+          }
         ]
       },
       {
@@ -145,40 +243,138 @@
         title: "Prod 藍圖、快速上線指引與總驗收",
         status: "planned",
         pushNode: null,
-        repos: ["bustabit-hub", "bustabit-backend", "bustabit-frontend"],
+        repos: [
+          "bustabit-hub",
+          "bustabit-backend",
+          "bustabit-frontend"
+        ],
         summary: "完成 prod-quickstart/ 可執行 Docker Compose + Caddy + PostgreSQL + Redis + Preflight 腳本與總驗收。",
         dod: [
-          { text: "docker-compose.demo.yml 與 docker-compose.prod.yml + Caddyfile", done: false },
-          { text: "prod-preflight.sh 自動檢核腳本與 SEEDING-EVENT-SOP.md", done: false },
-          { text: "backend / frontend 正式 Multi-stage Dockerfile", done: false },
-          { text: "端到端冒煙測試與儀表板進度更新至 100%", done: false }
+          {
+            text: "docker-compose.demo.yml 與 docker-compose.prod.yml + Caddyfile",
+            done: false
+          },
+          {
+            text: "prod-preflight.sh 自動檢核腳本與 SEEDING-EVENT-SOP.md",
+            done: false
+          },
+          {
+            text: "backend / frontend 正式 Multi-stage Dockerfile",
+            done: false
+          },
+          {
+            text: "端到端冒煙測試與儀表板進度更新至 100%",
+            done: false
+          }
         ]
       }
     ],
     architectureCompare: [
-      { layer: "運算與引擎", mvp: "單進程 Go 1.27.5（API + Single-Writer Engine + WS Hub）", prod: "無狀態 WS Gateway / API 水平擴展 + 單寫者 Active/Standby Engine（Lease Lock）" },
-      { layer: "事件同步", mvp: "In-Memory Go Channel 廣播", prod: "Redis Pub/Sub + Redis Streams 可靠指令流" },
-      { layer: "帳本與資料庫", mvp: "SQLite WAL（modernc.org/sqlite，免 CGO）", prod: "PostgreSQL 16 Primary/Replica + ACID 雙式記帳 + 分鐘級自動對帳" },
-      { layer: "金流整合", mvp: "payment-mock-service（策略 B：Pay-in + M0.5 Payout）", prod: "真實 PSP / 區塊鏈熱冷錢包隔離 + 大額多簽人工審核" },
-      { layer: "隨機數種子", mvp: "本地 SQLite 儲存 10,000 局反向 SHA-256 鏈", prod: "離線 HSM/KMS 生成 1,000 萬局鏈 + 公開 Seeding Event 區塊雜湊" },
-      { layer: "入口與安全", mvp: "本機 HTTP / WS（Vite proxy / localhost）", prod: "Edge WAF/CDN + Caddy 自動 TLS、HSTS、CSP、限流" },
-      { layer: "觀測與告警", mvp: "log/slog 結構化日誌 + /healthz /readyz", prod: "Prometheus + Grafana + Loki + 帳本差異 P0 告警" }
+      {
+        layer: "運算與引擎",
+        mvp: "單進程 Go 1.27.5（API + Single-Writer Engine + WS Hub）",
+        prod: "無狀態 WS Gateway / API 水平擴展 + 單寫者 Active/Standby Engine（Lease Lock）"
+      },
+      {
+        layer: "事件同步",
+        mvp: "In-Memory Go Channel 廣播",
+        prod: "Redis Pub/Sub + Redis Streams 可靠指令流"
+      },
+      {
+        layer: "帳本與資料庫",
+        mvp: "SQLite WAL（modernc.org/sqlite，免 CGO）",
+        prod: "PostgreSQL 16 Primary/Replica + ACID 雙式記帳 + 分鐘級自動對帳"
+      },
+      {
+        layer: "金流整合",
+        mvp: "payment-mock-service（策略 B：Pay-in + M0.5 Payout）",
+        prod: "真實 PSP / 區塊鏈熱冷錢包隔離 + 大額多簽人工審核"
+      },
+      {
+        layer: "隨機數種子",
+        mvp: "本地 SQLite 儲存 10,000 局反向 SHA-256 鏈",
+        prod: "離線 HSM/KMS 生成 1,000 萬局鏈 + 公開 Seeding Event 區塊雜湊"
+      },
+      {
+        layer: "入口與安全",
+        mvp: "本機 HTTP / WS（Vite proxy / localhost）",
+        prod: "Edge WAF/CDN + Caddy 自動 TLS、HSTS、CSP、限流"
+      },
+      {
+        layer: "觀測與告警",
+        mvp: "log/slog 結構化日誌 + /healthz /readyz",
+        prod: "Prometheus + Grafana + Loki + 帳本差異 P0 告警"
+      }
     ],
     risks: [
-      { id: "R1", title: "M0.5 Payout 擴充破壞 v1 Pay-in 相容性", severity: "中", mitigation: "獨立 payouts 表與路由，強制通過既有 compat_v1_test.go" },
-      { id: "R2", title: "跨環境 Go 版本不一致", severity: "低", mitigation: "go.mod / CI / Dockerfile 全部鎖定 Go 1.27.5，搭配 GOTOOLCHAIN=auto" },
-      { id: "R3", title: "Go 與 JS 浮點數造成爆點驗證分歧", severity: "高", mitigation: "全整數運算（Go uint64/int64、TS BigInt），以黃金向量自動對拍" },
-      { id: "R4", title: "RUNNING 階段意外洩漏爆點資訊", severity: "高", mitigation: "白名單 DTO 序列化，M2 加入自動化封包零洩漏測試" },
-      { id: "R5", title: "重複或亂序 Webhook 造成重複入帳/退款", severity: "高", mitigation: "webhook_events.event_id 唯一約束 + 單一 DB Tx 冪等處理" },
-      { id: "R6", title: "高頻倍率更新造成 React 掉幀", severity: "中", mitigation: "獨立 Canvas + mutable ref 繪圖，玩家榜節流更新" }
+      {
+        id: "R1",
+        title: "M0.5 Payout 擴充破壞 v1 Pay-in 相容性",
+        severity: "中",
+        mitigation: "獨立 payouts 表與路由，強制通過既有 compat_v1_test.go"
+      },
+      {
+        id: "R2",
+        title: "跨環境 Go 版本不一致",
+        severity: "低",
+        mitigation: "go.mod / CI / Dockerfile 全部鎖定 Go 1.27.5，搭配 GOTOOLCHAIN=auto"
+      },
+      {
+        id: "R3",
+        title: "Go 與 JS 浮點數造成爆點驗證分歧",
+        severity: "高",
+        mitigation: "全整數運算（Go uint64/int64、TS BigInt），以黃金向量自動對拍"
+      },
+      {
+        id: "R4",
+        title: "RUNNING 階段意外洩漏爆點資訊",
+        severity: "高",
+        mitigation: "白名單 DTO 序列化，M2 加入自動化封包零洩漏測試"
+      },
+      {
+        id: "R5",
+        title: "重複或亂序 Webhook 造成重複入帳/退款",
+        severity: "高",
+        mitigation: "webhook_events.event_id 唯一約束 + 單一 DB Tx 冪等處理"
+      },
+      {
+        id: "R6",
+        title: "高頻倍率更新造成 React 掉幀",
+        severity: "中",
+        mitigation: "獨立 Canvas + mutable ref 繪圖，玩家榜節流更新"
+      }
     ],
     decisions: [
-      { id: "ADR-001", topic: "實作層級", decision: "採用方案 B（Server Authoritative 輕量全端即時架構）" },
-      { id: "ADR-002", topic: "併發裁決", decision: "Single-Writer Goroutine 狀態機 + 單調時鐘比對爆點時間" },
-      { id: "ADR-003", topic: "即時同步", decision: "確定性時間函數 M(t)=e^(0.00006t) + NTP 偏移校準替代逐幀推播" },
-      { id: "ADR-004", topic: "數值精度", decision: "金額 int64 minor units（USD cents）與 52-bit 整數爆點計算" },
-      { id: "ADR-005", topic: "出入金方案", decision: "策略 B：M0.5 擴充 payment-mock-service 支援 Payout API" },
-      { id: "ADR-006", topic: "Go 工具鏈", decision: "全專案統一鎖定 Go 1.27.5" }
+      {
+        id: "ADR-001",
+        topic: "實作層級",
+        decision: "採用方案 B（Server Authoritative 輕量全端即時架構）"
+      },
+      {
+        id: "ADR-002",
+        topic: "併發裁決",
+        decision: "Single-Writer Goroutine 狀態機 + 單調時鐘比對爆點時間"
+      },
+      {
+        id: "ADR-003",
+        topic: "即時同步",
+        decision: "確定性時間函數 M(t)=e^(0.00006t) + NTP 偏移校準替代逐幀推播"
+      },
+      {
+        id: "ADR-004",
+        topic: "數值精度",
+        decision: "金額 int64 minor units（USD cents）與 52-bit 整數爆點計算"
+      },
+      {
+        id: "ADR-005",
+        topic: "出入金方案",
+        decision: "策略 B：M0.5 擴充 payment-mock-service 支援 Payout API"
+      },
+      {
+        id: "ADR-006",
+        topic: "Go 工具鏈",
+        decision: "全專案統一鎖定 Go 1.27.5"
+      }
     ]
   };
 

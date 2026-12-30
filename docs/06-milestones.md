@@ -68,19 +68,19 @@
 
 ---
 
-### M3 — 雙向出入金整合與帳務閉環（⏭️ 下一步）
-- **涵蓋倉庫**：`bustabit-backend`、`bustabit-frontend`
+### M3 — 雙向出入金整合與帳務閉環（✅ 已完成｜本地已提交，待確認推送）
+- **涵蓋倉庫**：`bustabit-backend`（`ba2ad55`）、`bustabit-frontend`（`ce1b44c`）
 - **交付物**：
-  - 後端：`MockPayServiceAdapter` 透過 `pkg/mockpay` 全面串接 `payment-mock-service`（Deposit + Payout）、`/api/v1/webhooks/payment` HMAC-SHA256 驗章與 `eventId` 冪等去重、出金凍結與失敗自動補償退款。
-  - 前端：`WalletModal`（一鍵模擬或開啟 Mock Checkout 頁面、出金申請、故障注入開關、WS 即時餘額推播、帳本流水表）。
+  - [x] 後端：`payment.MockPayAdapter` 透過 `github.com/brionac626/payment-mock-service/pkg/mockpay`（`bfc69e2`）串接 Pay-in Session 與 Payout 出金、`sqlite/wallet.go` 單一交易 `webhook_events` 去重與終態防護、`wallet.Service` 出金 `WITHDRAW_LOCK` 凍結／上游異常同步退款與 `wallet:balance_updated` 推播、`httpapi/router.go` 開放 `/api/v1/wallet/{deposits,withdrawals,transactions,ledger}` 與 `/api/v1/webhooks/payment`。
+  - [x] 前端：`WalletModal`（原生 `<dialog closedby="any">` + Safari fallback、無障礙分頁、`switch` 故障注入開關、Mock Checkout 連結、即時交易紀錄與不可變帳本流水）與 `TopBar` 互動錢包按鈕、`?wallet=return` 回跳處理。
 - **驗收標準（DoD）**：
-  - 端到端跑通：「入金 Webhook 入帳 → 下注贏錢 → 出金失敗自動補償退款 → 出金成功」。
-  - `duplicateDeliveryCount` 重複派送不會重複入帳/退款，`corruptSignature` 假簽章正確回傳 401/拒絕。
-  - Ledger 流水加總與帳戶餘額 100% 吻合。
+  - [x] 真實三服務 E2E（`payment-mock-service :8081` ↔ `bustabit-backend :8080` + WS）：跑通「入金 `duplicateDeliveryCount=3` 僅入帳一次（`$1,000 → $1,100`）→ 實局 Round `#21` 下注 `$10` 贏得 `1.01x`（`$1,100.10`）→ `$200` 出金失敗 `duplicateDeliveryCount=2` 凍結並自動補償退款一次（`$900.10 → $1,100.10`）→ `$50` 出金成功（`$1,050.10`）」。
+  - [x] `corruptSignature` 假簽章實測回傳 HTTP `401` 且餘額與交易狀態未變動；`duplicateDeliveryCount` 重複派送均回 `200` 冪等忽略（`wsDepositEvents=1`、`refCount=1`）。
+  - [x] SQLite `ReconcileUserBalance` 驗證 10/10 帳號 `balance_minor == SUM(ledger_entries.delta_minor)` 100% 吻合（`FullLoopM3=105010`、`E2EVerifier=105000`）。
 
 ---
 
-### M4 — 亮點功能全量整合（⏳ 規劃中）
+### M4 — 亮點功能全量整合（⏭️ 下一步）
 - **涵蓋倉庫**：`bustabit-backend`、`bustabit-frontend`
 - **交付物**：
   - 後端：即時聊天室（SQLite 持久化近 50 則、Token Bucket 限流、XSS 淨化、`>= 10x` 大獎系統賀喜播報）、可配置虛擬玩家 Bots。

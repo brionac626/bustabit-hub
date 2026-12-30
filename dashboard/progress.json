@@ -3,23 +3,23 @@
     "name": "Bustabit Demo",
     "subtitle": "方案 B：React + Vite + TypeScript / Go 1.27.5 / 雙向 Mock 金流微服務",
     "updatedAt": "2026-12-30",
-    "currentMilestone": "M2",
-    "nextMilestone": "M3",
+    "currentMilestone": "M3",
+    "nextMilestone": "M4",
     "goVersion": "1.27.5",
     "currency": "USD",
-    "overallProgressPct": 57,
-    "completedMilestones": 4,
+    "overallProgressPct": 71,
+    "completedMilestones": 5,
     "totalMilestones": 7
   },
   "repos": [
     {
       "name": "bustabit-hub",
-      "kind": "Public（已推送）",
+      "kind": "Public（本地已更新 M3）",
       "stack": "Markdown / Mermaid / OpenAPI 3.1 / HTML",
       "role": "中樞規格、儀表板、雙架構藍圖、黃金向量與 Prod 快速建置指引",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "M2 推送節點 2 已同步"
+      "pushCheckpoint": "M3 文件本地已更新（待推送）"
     },
     {
       "name": "payment-mock-service",
@@ -32,21 +32,21 @@
     },
     {
       "name": "bustabit-backend",
-      "kind": "Public（已推送）",
+      "kind": "Public（本地已提交 M3）",
       "stack": "Go 1.27.5 / SQLite WAL / WebSocket",
       "role": "權威遊戲引擎、反向雜湊鏈、整數帳本、聊天室、Bots、串接 pkg/mockpay",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "節點 2 已推送 (59498a4)"
+      "pushCheckpoint": "M3 本地 ba2ad55（遠端 59498a4）"
     },
     {
       "name": "bustabit-frontend",
-      "kind": "Public（已推送）",
+      "kind": "Public（本地已提交 M3）",
       "stack": "React / Vite / TS / Canvas / Web Crypto",
       "role": "60fps 動態曲線、Auto-Bet、聊天室、錢包介面、獨立驗證器",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "節點 2 已推送 (17160f6)"
+      "pushCheckpoint": "M3 本地 ce1b44c（遠端 17160f6）"
     }
   ],
   "milestones": [
@@ -112,21 +112,21 @@
     {
       "id": "M3",
       "title": "雙向出入金整合與帳務閉環",
-      "status": "next",
-      "pushNode": null,
+      "status": "completed",
+      "pushNode": "本地已提交 (ba2ad55 / ce1b44c)",
       "repos": ["bustabit-backend", "bustabit-frontend"],
-      "summary": "透過 pkg/mockpay 全面串接 payment-mock-service 入金與出金，驗證 HMAC Webhook 驗章、冪等去重與出金失敗自動補償退款。",
+      "summary": "透過 pkg/mockpay 全面串接 payment-mock-service 入金與出金，完成 HMAC Webhook 驗章、單一交易冪等去重、出金凍結與失敗自動補償退款、WalletModal UI 及三服務即時 E2E 與帳本 100% 對帳。",
       "dod": [
-        { "text": "MockPayServiceAdapter 串接 Deposit Session 與 Payout 出金", "done": false },
-        { "text": "/api/v1/webhooks/payment 驗章、時間窗與 eventId 冪等表", "done": false },
-        { "text": "WalletModal 支援一鍵模擬、開啟 Mock Checkout、故障注入與流水表", "done": false },
-        { "text": "驗證重複派送與假簽章攔截，且帳本流水加總 100% 吻合餘額", "done": false }
+        { "text": "MockPayAdapter 串接 Deposit Session 與 Payout 出金", "done": true },
+        { "text": "/api/v1/webhooks/payment 驗章、時間窗與 eventId 冪等表", "done": true },
+        { "text": "WalletModal 支援一鍵模擬、開啟 Mock Checkout、故障注入與流水表", "done": true },
+        { "text": "驗證重複派送與假簽章攔截（401），且帳本流水加總 100% 吻合餘額（10/10 帳號）", "done": true }
       ]
     },
     {
       "id": "M4",
       "title": "亮點功能全量整合",
-      "status": "planned",
+      "status": "next",
       "pushNode": null,
       "repos": ["bustabit-backend", "bustabit-frontend"],
       "summary": "補齊即時聊天室、可配置虛擬玩家 Bots、Auto-Bet 策略面板與純前端 Web Crypto 獨立驗證器。",
