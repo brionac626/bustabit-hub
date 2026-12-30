@@ -3,12 +3,12 @@
     "name": "Bustabit Demo",
     "subtitle": "方案 B：React + Vite + TypeScript / Go 1.27.5 / 雙向 Mock 金流微服務",
     "updatedAt": "2026-12-30",
-    "currentMilestone": "M0.5",
-    "nextMilestone": "M1",
+    "currentMilestone": "M1",
+    "nextMilestone": "M2",
     "goVersion": "1.27.5",
     "currency": "USD",
-    "overallProgressPct": 29,
-    "completedMilestones": 2,
+    "overallProgressPct": 43,
+    "completedMilestones": 3,
     "totalMilestones": 7
   },
   "repos": [
@@ -19,32 +19,32 @@
       "role": "中樞規格、儀表板、雙架構藍圖、黃金向量與 Prod 快速建置指引",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "M0 已推送"
+      "pushCheckpoint": "M1 已更新推送"
     },
     {
       "name": "payment-mock-service",
-      "kind": "Public（策略 B 擴充）",
+      "kind": "Public（策略 B，已合併）",
       "stack": "Go 1.27.5 / Echo v4 / Memory·SQLite·PG",
       "role": "獨立雙向 Mock 金流微服務（Pay-in v1 + M0.5 Payout 出金）",
       "status": "completed",
-      "branch": "feat/m0.5-payouts",
-      "pushCheckpoint": "PR #1（待審閱合併）"
+      "branch": "main",
+      "pushCheckpoint": "PR #1 已合併 (bfc69e2)"
     },
     {
       "name": "bustabit-backend",
-      "kind": "Public（已推送）",
+      "kind": "Public（M1 本地已提交）",
       "stack": "Go 1.27.5 / SQLite WAL / WebSocket",
       "role": "權威遊戲引擎、反向雜湊鏈、整數帳本、聊天室、Bots、串接 pkg/mockpay",
       "status": "next",
       "branch": "main",
-      "pushCheckpoint": "M0 已推送 / M2"
+      "pushCheckpoint": "M1 本地 / M2 推送"
     },
     {
       "name": "bustabit-frontend",
       "kind": "Public（已推送）",
       "stack": "React / Vite / TS / Canvas / Web Crypto",
       "role": "60fps 動態曲線、Auto-Bet、聊天室、錢包介面、獨立驗證器",
-      "status": "in_progress",
+      "status": "next",
       "branch": "main",
       "pushCheckpoint": "M0 已推送 / M2"
     }
@@ -69,7 +69,7 @@
       "id": "M0.5",
       "title": "payment-mock-service 擴充 Payout（出金）模組",
       "status": "completed",
-      "pushNode": "PR #1 已建立",
+      "pushNode": "PR #1 已合併 (bfc69e2)",
       "repos": ["payment-mock-service"],
       "summary": "採策略 B 擴充既有金流微服務新增獨立 Payout API（PENDING → PROCESSING → SUCCEEDED / FAILED）、三套 Store、Console UI 與零依賴 pkg/mockpay SDK，保留 v1 Pay-in 100% 相容。",
       "dod": [
@@ -83,22 +83,22 @@
     {
       "id": "M1",
       "title": "後端核心引擎、整數帳本與 Provably Fair",
-      "status": "next",
-      "pushNode": null,
+      "status": "completed",
+      "pushNode": "本地已提交（隨 M2 推送）",
       "repos": ["bustabit-backend"],
-      "summary": "建置 SQLite WAL Migrations、cmd/seedgen 反向雜湊鏈工具、Single-Writer 回合狀態機與單調時鐘原子裁決。",
+      "summary": "建置 SQLite WAL Migrations、cmd/seedgen 反向雜湊鏈工具、Single-Writer 回合狀態機與單調時鐘原子裁決，並通過 100 萬局 RTP 模擬驗證。",
       "dod": [
-        { "text": "SQLite WAL Migration Runner 與完整資料表結構", "done": false },
-        { "text": "cmd/seedgen 生成 10,000 局反向 SHA-256 鏈並匯入 DB", "done": false },
-        { "text": "Single-Writer 狀態機（WAITING → RUNNING → CRASHED）與單調時鐘跳車判定", "done": false },
-        { "text": "go test -race ./... 全綠，攔截雙重跳車與爆點後請求", "done": false },
-        { "text": "離線模擬 100 萬局驗證實測 RTP 貼近 99%", "done": false }
+        { "text": "SQLite WAL Migration Runner 與完整資料表結構", "done": true },
+        { "text": "cmd/seedgen 生成 10,000 局反向 SHA-256 鏈並匯入 DB", "done": true },
+        { "text": "Single-Writer 狀態機（WAITING → RUNNING → CRASHED）與單調時鐘跳車判定", "done": true },
+        { "text": "go test -race ./... 全綠，攔截雙重跳車與爆點後請求", "done": true },
+        { "text": "離線模擬 100 萬局驗證實測 RTP 貼近 99%（2.00x: 99.009%）", "done": true }
       ]
     },
     {
       "id": "M2",
       "title": "即時同步與核心可玩循環（Playable Core）",
-      "status": "planned",
+      "status": "next",
       "pushNode": "推送節點 2",
       "repos": ["bustabit-backend", "bustabit-frontend"],
       "summary": "串接 WebSocket 即時同步、NTP 時鐘偏移校準、斷線重連快照與 60fps Canvas 動態座標軸曲線。",

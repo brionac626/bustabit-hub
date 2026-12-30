@@ -6,12 +6,12 @@
       name: "Bustabit Demo",
       subtitle: "方案 B：React + Vite + TypeScript / Go 1.27.5 / 雙向 Mock 金流微服務",
       updatedAt: "2026-12-30",
-      currentMilestone: "M0.5",
-      nextMilestone: "M1",
+      currentMilestone: "M1",
+      nextMilestone: "M2",
       goVersion: "1.27.5",
       currency: "USD",
-      overallProgressPct: 29,
-      completedMilestones: 2,
+      overallProgressPct: 43,
+      completedMilestones: 3,
       totalMilestones: 7
     },
     repos: [
@@ -21,30 +21,30 @@
         stack: "Markdown / Mermaid / OpenAPI 3.1 / HTML",
         role: "中樞規格、儀表板、雙架構藍圖、黃金向量與 Prod 快速建置指引",
         status: "completed",
-        pushCheckpoint: "M0 已推送"
+        pushCheckpoint: "M1 已更新推送"
       },
       {
         name: "payment-mock-service",
-        kind: "Public（策略 B 擴充）",
+        kind: "Public（策略 B，已合併）",
         stack: "Go 1.27.5 / Echo v4 / Memory·SQLite·PG",
         role: "獨立雙向 Mock 金流微服務（Pay-in v1 + M0.5 Payout 出金）",
         status: "completed",
-        pushCheckpoint: "PR #1（待審閱合併）"
+        pushCheckpoint: "PR #1 已合併 (bfc69e2)"
       },
       {
         name: "bustabit-backend",
-        kind: "Public（已推送）",
+        kind: "Public（M1 本地已提交）",
         stack: "Go 1.27.5 / SQLite WAL / WebSocket",
         role: "權威遊戲引擎、反向雜湊鏈、整數帳本、聊天室、Bots、串接 pkg/mockpay",
         status: "next",
-        pushCheckpoint: "M0 已推送 / M2"
+        pushCheckpoint: "M1 本地 / M2 推送"
       },
       {
         name: "bustabit-frontend",
         kind: "Public（已推送）",
         stack: "React / Vite / TS / Canvas / Web Crypto",
         role: "60fps 動態曲線、Auto-Bet、聊天室、錢包介面、獨立驗證器",
-        status: "in_progress",
+        status: "next",
         pushCheckpoint: "M0 已推送 / M2"
       }
     ],
@@ -67,12 +67,25 @@
         id: "M0.5",
         title: "payment-mock-service 擴充 Payout（出金）模組",
         status: "completed",
-        pushNode: "PR #1 已建立",
+        pushNode: "PR #1 已合併 (bfc69e2)",
         repos: ["payment-mock-service"],
         summary: "新增獨立 Payout API、三套 Store、Console UI 與零依賴 pkg/mockpay SDK，保留 v1 Pay-in 100% 相容。",
         dod: [
           { text: "00002_payouts.sql 與 memory/sqlite/postgres Store 實作", done: true },
           { text: "compat_v1_test.go 與全套 go test -race ./... 100% 通過", done: true }
+        ]
+      },
+      {
+        id: "M1",
+        title: "後端核心引擎、整數帳本與 Provably Fair",
+        status: "completed",
+        pushNode: "本地已提交（隨 M2 推送）",
+        repos: ["bustabit-backend"],
+        summary: "SQLite WAL Migrations、cmd/seedgen 反向雜湊鏈工具、Single-Writer 狀態機與單調時鐘裁決，通過 100 萬局 RTP 模擬驗證。",
+        dod: [
+          { text: "SQLite WAL Migration Runner 與完整資料表結構", done: true },
+          { text: "cmd/seedgen 生成 10,000 局反向 SHA-256 鏈", done: true },
+          { text: "go test -race ./... 全綠，通過 100 萬局 RTP 模擬", done: true }
         ]
       }
     ],

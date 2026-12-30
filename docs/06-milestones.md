@@ -22,7 +22,7 @@
 
 ---
 
-### M0.5 — `payment-mock-service` 擴充 Payout（出金）模組（✅ 已完成｜[PR #1](https://github.com/brionac626/payment-mock-service/pull/1)）
+### M0.5 — `payment-mock-service` 擴充 Payout（出金）模組（✅ 已完成｜[PR #1](https://github.com/brionac626/payment-mock-service/pull/1) 已合併 `bfc69e2`）
 - **涵蓋倉庫**：[`payment-mock-service`](https://github.com/brionac626/payment-mock-service)（Go `1.27.5`）
 - **交付物**：
   - [x] 新增 `00002_payouts.sql`（SQLite 與 PostgreSQL）並擴充 `memory` / `sqlite` / `postgres` 三套 Store 與 `storetest` 一致性測試。
@@ -37,21 +37,26 @@
 
 ---
 
-### M1 — 後端核心引擎、整數帳本與 Provably Fair（⏭️ 下一步）
+### M1 — 後端核心引擎、整數帳本與 Provably Fair（✅ 已完成｜本地已提交）
 - **涵蓋倉庫**：`bustabit-backend`
 - **交付物**：
-  - SQLite WAL Migration Runner 與完整表結構（`users`, `rounds`, `bets`, `ledger_entries`, `wallet_txs`, `webhook_events`, `chat_messages`, `hash_chain`）。
-  - `cmd/seedgen` CLI（產生 10,000 局反向 SHA-256 鏈並匯入 DB）。
-  - `internal/engine` Single-Writer 狀態機（`WAITING → RUNNING → CRASHED`）、單調時鐘裁決手動與自動跳車、預約下一局下注。
-  - 整數化 `SQLiteLedgerRepository`。
+  - [x] SQLite WAL Migration Runner 與完整表結構（`users`, `rounds`, `bets`, `ledger_entries`, `wallet_txs`, `webhook_events`, `chat_messages`, `hash_chain`, `hash_chain_meta`）。
+  - [x] `cmd/seedgen` CLI（產生 10,000 局反向 SHA-256 鏈並匯入 DB，輸出公開承諾 JSON 不洩漏 `terminalSeed`）。
+  - [x] `internal/engine` Single-Writer 狀態機（`WAITING → RUNNING → CRASHED`）、單調時鐘裁決手動與自動跳車、預約下一局下注與零洩漏 DTO。
+  - [x] 整數化 `SQLiteLedgerRepository`（冪等 `ref_id`、溢位與餘額不足防護、帳本對帳 `ReconcileUserBalance`）。
 - **驗收標準（DoD）**：
-  - `go test -race ./...` 全數通過，無併發競態。
-  - 雙重跳車、手動撞自動、爆點後跳車均正確攔截。
-  - 離線模擬 100 萬局驗證實測 RTP 貼近 99%（誤差於統計信賴區間內）。
+  - [x] `go test -race ./...` 全數通過，無併發競態（`cmd/seedgen`, `internal/engine`, `internal/fairness`, `internal/store/sqlite` 全綠）。
+  - [x] 雙重跳車、手動撞自動、爆點後跳車、即時爆點（`1.00x`）與邊界自動跳車（`1.43x`）均通過確定性與併發驗證。
+  - [x] 離線模擬 **1,000,000 局**驗證實測 RTP 貼近 `99%`（皆落於 `4 * SE` 內）：
+    - Instant Bust (`1.00x`): `20,005 / 1,000,000` (`2.0005%` vs 理論 `1.9802%`, `SE=0.000139`)
+    - `1.50x`: RTP `98.8997%` (`659,331` wins, `SE=0.000711`)
+    - `2.00x`: RTP `99.0090%` (`495,045` wins, `SE=0.001000`)
+    - `5.00x`: RTP `98.9730%` (`197,946` wins, `SE=0.001992`)
+    - `10.00x`: RTP `99.1010%` (`99,101` wins, `SE=0.002987`)
 
 ---
 
-### M2 — 即時同步與核心可玩循環（⏳ 規劃中｜📌 推送節點 2）
+### M2 — 即時同步與核心可玩循環（⏭️ 下一步｜📌 推送節點 2）
 - **涵蓋倉庫**：`bustabit-backend`、`bustabit-frontend`
 - **交付物**：
   - 後端：WS Hub、NTP 時鐘偏移校準、重連快照、簡易遊客/帳號 Auth API。
