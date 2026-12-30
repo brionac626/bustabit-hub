@@ -19,7 +19,7 @@
       "role": "中樞規格、儀表板、雙架構藍圖、黃金向量與 Prod 快速建置指引",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "M2 已更新推送"
+      "pushCheckpoint": "M2 推送節點 2 已同步"
     },
     {
       "name": "payment-mock-service",
@@ -32,21 +32,21 @@
     },
     {
       "name": "bustabit-backend",
-      "kind": "Public（M1/M2 本地已提交）",
+      "kind": "Public（已推送）",
       "stack": "Go 1.27.5 / SQLite WAL / WebSocket",
       "role": "權威遊戲引擎、反向雜湊鏈、整數帳本、聊天室、Bots、串接 pkg/mockpay",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "待確認推送節點 2"
+      "pushCheckpoint": "節點 2 已推送 (59498a4)"
     },
     {
       "name": "bustabit-frontend",
-      "kind": "Public（M2 本地已提交）",
+      "kind": "Public（已推送）",
       "stack": "React / Vite / TS / Canvas / Web Crypto",
       "role": "60fps 動態曲線、Auto-Bet、聊天室、錢包介面、獨立驗證器",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "待確認推送節點 2"
+      "pushCheckpoint": "節點 2 已推送 (17160f6)"
     }
   ],
   "milestones": [
@@ -84,7 +84,7 @@
       "id": "M1",
       "title": "後端核心引擎、整數帳本與 Provably Fair",
       "status": "completed",
-      "pushNode": "本地已提交（隨 M2 推送）",
+      "pushNode": "已隨節點 2 推送 (3084b78)",
       "repos": ["bustabit-backend"],
       "summary": "建置 SQLite WAL Migrations、cmd/seedgen 反向雜湊鏈工具、Single-Writer 回合狀態機與單調時鐘原子裁決，並通過 100 萬局 RTP 模擬驗證。",
       "dod": [
@@ -99,7 +99,7 @@
       "id": "M2",
       "title": "即時同步與核心可玩循環（Playable Core）",
       "status": "completed",
-      "pushNode": "待確認推送節點 2",
+      "pushNode": "節點 2 已推送 (59498a4 / 17160f6)",
       "repos": ["bustabit-backend", "bustabit-frontend"],
       "summary": "串接 WebSocket 即時同步、NTP 時鐘偏移校準、斷線重連快照與 60fps Canvas 動態座標軸曲線，完成 3 分頁實測與零洩漏驗證。",
       "dod": [

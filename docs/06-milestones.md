@@ -37,8 +37,8 @@
 
 ---
 
-### M1 — 後端核心引擎、整數帳本與 Provably Fair（✅ 已完成｜本地已提交）
-- **涵蓋倉庫**：`bustabit-backend`
+### M1 — 後端核心引擎、整數帳本與 Provably Fair（✅ 已完成｜已隨節點 2 推送）
+- **涵蓋倉庫**：`bustabit-backend`（`3084b78`）
 - **交付物**：
   - [x] SQLite WAL Migration Runner 與完整表結構（`users`, `rounds`, `bets`, `ledger_entries`, `wallet_txs`, `webhook_events`, `chat_messages`, `hash_chain`, `hash_chain_meta`）。
   - [x] `cmd/seedgen` CLI（產生 10,000 局反向 SHA-256 鏈並匯入 DB，輸出公開承諾 JSON 不洩漏 `terminalSeed`）。
@@ -56,8 +56,8 @@
 
 ---
 
-### M2 — 即時同步與核心可玩循環（✅ 已完成｜📌 待確認推送節點 2）
-- **涵蓋倉庫**：`bustabit-backend`（`2a0574b`）、`bustabit-frontend`（`17160f6`）
+### M2 — 即時同步與核心可玩循環（✅ 已完成｜✅ 推送節點 2 已推送）
+- **涵蓋倉庫**：`bustabit-backend`（`2a0574b`, `59498a4`）、`bustabit-frontend`（`17160f6`）
 - **交付物**：
   - [x] 後端：`internal/auth`（遊客／帳號登入、SHA-256 Token 雜湊與歡迎金帳本入帳）、`internal/ws`（`coder/websocket` Hub、`clock:ping/pong`、重連 `round:snapshot`、慢連線隔離）、`internal/httpapi`（CORS 與 REST/WS 路由）。
   - [x] 前端：WS 自動重連客戶端、最小 RTT `ClockSync`、60fps `CrashCanvas`（Retina DPR、1-2-5 Nice Numbers 動態軸、背景分頁補算）、`BetPanel`（下注／預約／手動與自動跳車）、`PlayersTable`、`HistoryBar`、原生 `<dialog>` `AuthDialog`。
