@@ -1,0 +1,74 @@
+# Bustabit Demo — 專案總覽與架構儀表板 (`bustabit-hub`)
+
+本倉庫是 **Bustabit（Crash 類型即時多人遊戲）Demo** 的中樞倉庫（Single Source of Truth），統一管理產品規格、技術選型決策（ADR）、跨倉 API / WebSocket 契約、黃金數學測試向量、MVP 與 Production 雙架構藍圖、進度儀表板與快速上線指引。
+
+> **當前進度**：**M0 已完成**（初始化、契約定案與儀表板骨架）｜**下一里程碑**：**M0.5**（`payment-mock-service` 擴充 Payout 出金模組）
+
+---
+
+## 四倉庫協作拓撲
+
+| 倉庫名稱 | 性質 | 核心技術棧 / 版本 | 職責 |
+| :--- | :--- | :--- | :--- |
+| **`bustabit-hub`**（本倉） | 新建（本地 → 遠端） | Markdown, Mermaid, OpenAPI 3.1, HTML/CSS/JS | 專案儀表板、規格契約、數學測試向量、雙架構文件、`prod-quickstart/` |
+| **`payment-mock-service`** | 既有倉庫擴充（策略 B） | **Go `1.27.5`**, Echo v4, SQLite/Postgres/Memory | 獨立雙向 Mock 金流微服務（既有 Pay-in + M0.5 新增 Payouts 出金與 Outbox Webhook） |
+| **`bustabit-backend`** | 新建（本地 → 遠端） | **Go `1.27.5`**, 純 Go SQLite WAL, WebSocket | 權威遊戲伺服器、反向雜湊鏈、整數帳本、即時聊天、Bots、對接 `pkg/mockpay` |
+| **`bustabit-frontend`** | 新建（本地 → 遠端） | Node 22, React, Vite, TypeScript, Canvas, Web Crypto | 60fps 動態曲線、手動/自動下注策略、即時聊天室、錢包出入金、前端獨立驗證器 |
+
+---
+
+## Milestones 進度總表
+
+| Milestone | 狀態 | 名稱與目標 | 推送節點 | 涵蓋倉庫 |
+| :--- | :---: | :--- | :---: | :--- |
+| **M0** | ✅ 已完成 | 初始化、契約定案與儀表板骨架 | 📌 推送節點 1 | `hub`, `backend`, `frontend` |
+| **M0.5** | ⏭️ 下一步 | `payment-mock-service` 擴充 Payout 出金模組（策略 B） | — | `payment-mock-service` |
+| **M1** | ⏳ 規劃中 | 後端核心引擎、整數帳本與 Provably Fair | — | `backend` |
+| **M2** | ⏳ 規劃中 | 即時同步與核心可玩循環（Playable Core） | 📌 推送節點 2 | `backend`, `frontend` |
+| **M3** | ⏳ 規劃中 | 雙向出入金整合與帳務閉環 | — | `backend`, `frontend` |
+| **M4** | ⏳ 規劃中 | 亮點功能全量整合（聊天室、Bots、Auto-Bet、驗證器） | — | `backend`, `frontend` |
+| **M5** | ⏳ 規劃中 | Prod 藍圖、快速上線指引與總驗收 | — | `hub`, `backend`, `frontend` |
+
+---
+
+## 互動式進度儀表板
+
+除本頁 Markdown 總表外，本倉亦附帶零依賴靜態 HTML 互動儀表板（支援篩選里程碑、展開 DoD 檢核清單、檢視 MVP vs Prod 架構比較與深淺色主題）：
+
+```bash
+make serve-dashboard
+# 開啟 http://localhost:4173
+```
+
+亦可直接以瀏覽器開啟 [`dashboard/index.html`](dashboard/index.html)（內建 `file://` 降級資料快照）。
+
+---
+
+## 文件導覽
+
+### 產品與架構文件（`docs/`）
+- [`docs/01-product-spec.md`](docs/01-product-spec.md) — 產品功能規格（核心玩法、Auto-Bet、即時聊天、Bots、雙向出入金）
+- [`docs/02-tech-stack-adr.md`](docs/02-tech-stack-adr.md) — 技術選型矩陣（Go `1.27.5` 統一版本）與 ADR 決策記錄
+- [`docs/03-architecture-mvp.md`](docs/03-architecture-mvp.md) — 目前 MVP 架構、狀態機與關鍵序列圖
+- [`docs/04-architecture-prod.md`](docs/04-architecture-prod.md) — 未來 Production 正式上線架構藍圖
+- [`docs/05-mvp-to-prod-guide.md`](docs/05-mvp-to-prod-guide.md) — MVP → Prod 元件替換與遷移指引
+- [`docs/06-milestones.md`](docs/06-milestones.md) — 完整 Milestones、驗收標準（DoD）與風險追蹤表
+
+### 跨倉共享契約（`specs/`）
+- [`specs/game-math-and-vectors.json`](specs/game-math-and-vectors.json) — 成長公式、Provably Fair 公式與跨語言黃金測試向量
+- [`specs/api-openapi.yaml`](specs/api-openapi.yaml) — `bustabit-backend` REST OpenAPI 3.1.0 規格
+- [`specs/ws-protocol.md`](specs/ws-protocol.md) — WebSocket `/ws` 即時通訊協議與零洩漏規範
+- [`specs/mock-payment-spec.md`](specs/mock-payment-spec.md) — `payment-mock-service` 整合與 M0.5 Payout API 擴充契約
+
+### 上線快速建置指引（`prod-quickstart/`）
+- [`prod-quickstart/README.md`](prod-quickstart/README.md) — VPS Docker Compose + Caddy + PostgreSQL + Redis 快速建置指引（M5 補齊完整可執行編排檔與檢核腳本）
+
+---
+
+## 契約驗證
+
+```bash
+make validate
+```
+
+驗證內容包含：`game-math-and-vectors.json` 與 `progress.json` 格式檢查、`dashboard/app.js` 語法檢查、`api-openapi.yaml` OpenAPI 3.1 驗證，以及跨三倉（`hub` / `backend` / `frontend`）測試向量 SHA-256 一致性比對。

@@ -1,0 +1,541 @@
+openapi: 3.1.0
+info:
+  title: Bustabit Backend API
+  version: 0.1.0
+  description: |
+    Authoritative REST API specification for `bustabit-backend` (Go 1.27.5).
+    All monetary values use integer minor units (`USD` cents).
+    Errors follow RFC 7807 (`application/problem+json`).
+servers:
+  - url: http://localhost:8080
+    description: Local MVP server
+
+tags:
+  - name: Health
+  - name: Auth
+  - name: Rounds
+  - name: Fairness
+  - name: Wallet
+  - name: Webhooks
+  - name: Chat
+  - name: Bots
+
+paths:
+  /healthz:
+    get:
+      tags: [Health]
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /readyz:
+    get:
+      tags: [Health]
+      summary: Readiness probe (checks DB and hash chain availability)
+      responses:
+        "200":
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+        "503":
+          description: Service is degraded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /api/v1/auth/guest:
+    post:
+      tags: [Auth]
+      summary: Create or resume a quick guest session
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  minLength: 2
+                  maxLength: 24
+      responses:
+        "201":
+          description: Guest session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Lightweight username login for MVP demo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username]
+              properties:
+                username:
+                  type: string
+                  minLength: 2
+                  maxLength: 24
+      responses:
+        "200":
+          description: Authenticated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/v1/me:
+    get:
+      tags: [Auth]
+      summary: Get current player profile and balance
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/v1/rounds:
+    get:
+      tags: [Rounds]
+      summary: List recent completed rounds (crashed rounds only reveal gameHash)
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 30
+      responses:
+        "200":
+          description: Completed round summaries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/RoundSummary"
+
+  /api/v1/rounds/{roundId}:
+    get:
+      tags: [Rounds]
+      summary: Get round details (active rounds omit crashPointX100 and gameHash)
+      parameters:
+        - name: roundId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Round details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoundSummary"
+        "404":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/v1/fairness/chain:
+    get:
+      tags: [Fairness]
+      summary: Get public hash chain commitment metadata and saltHex
+      responses:
+        "200":
+          description: Public fairness parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FairnessChainInfo"
+
+  /api/v1/wallet/balance:
+    get:
+      tags: [Wallet]
+      summary: Get current user balance in minor units
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Current balance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Money"
+        "401":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/v1/wallet/ledger:
+    get:
+      tags: [Wallet]
+      summary: List immutable ledger entries for current user
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        "200":
+          description: Ledger entries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/LedgerEntry"
+
+  /api/v1/wallet/deposits:
+    post:
+      tags: [Wallet]
+      summary: Initiate deposit via payment-mock-service session
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDepositRequest"
+      responses:
+        "201":
+          description: Deposit initiated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletTransaction"
+        "400":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/v1/wallet/withdrawals:
+    post:
+      tags: [Wallet]
+      summary: Initiate withdrawal (freezes balance immediately and calls payment-mock-service Payout API)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWithdrawalRequest"
+      responses:
+        "202":
+          description: Withdrawal accepted and frozen
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletTransaction"
+        "409":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/v1/wallet/transactions:
+    get:
+      tags: [Wallet]
+      summary: List deposit and withdrawal transactions for current user
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Wallet transactions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WalletTransaction"
+
+  /api/v1/webhooks/payment:
+    post:
+      tags: [Webhooks]
+      summary: Receive HMAC-SHA256 signed Pay-in & Payout webhooks from payment-mock-service
+      parameters:
+        - name: X-Payment-Event-Id
+          in: header
+          required: true
+          schema: { type: string }
+        - name: X-Payment-Signature
+          in: header
+          required: true
+          schema: { type: string, description: "Format: t=<unix>,v1=<hex>" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Webhook verified and processed (or ignored as duplicate)
+        "401":
+          $ref: "#/components/responses/ProblemError"
+
+  /api/v1/chat/messages:
+    get:
+      tags: [Chat]
+      summary: Retrieve latest chat messages (default 50)
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        "200":
+          description: Recent chat history
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ChatMessage"
+
+  /api/v1/bots/config:
+    get:
+      tags: [Bots]
+      summary: Get current simulated bots configuration
+      responses:
+        "200":
+          description: Bots configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotsConfig"
+    put:
+      tags: [Bots]
+      summary: Update simulated bots count and enabled state (MVP demo control)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BotsConfig"
+      responses:
+        "200":
+          description: Updated bots configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotsConfig"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+
+  responses:
+    ProblemError:
+      description: RFC 7807 error response
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetail"
+
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status, service]
+      properties:
+        status: { type: string }
+        service: { type: string }
+        goVersion: { type: string }
+        checks:
+          type: object
+          additionalProperties: { type: string }
+
+    ProblemDetail:
+      type: object
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        traceId: { type: string }
+
+    Money:
+      type: object
+      required: [amountMinor, currency]
+      properties:
+        amountMinor:
+          type: integer
+          format: int64
+          description: Minor units (e.g., USD cents; 100 = $1.00)
+        currency:
+          type: string
+          default: USD
+          minLength: 3
+          maxLength: 3
+
+    UserProfile:
+      type: object
+      required: [userId, username, balance]
+      properties:
+        userId: { type: string }
+        username: { type: string }
+        isGuest: { type: boolean }
+        balance:
+          $ref: "#/components/schemas/Money"
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token: { type: string }
+        user:
+          $ref: "#/components/schemas/UserProfile"
+
+    RoundSummary:
+      type: object
+      required: [roundId, state]
+      properties:
+        roundId: { type: integer, format: int64 }
+        state: { type: string, enum: [WAITING, RUNNING, CRASHED] }
+        crashPointX100:
+          type: integer
+          format: int64
+          description: Omitted while WAITING or RUNNING
+        gameHash:
+          type: string
+          description: Omitted while WAITING or RUNNING
+        previousGameHash: { type: string }
+        startedAtMs: { type: integer, format: int64 }
+        crashedAtMs: { type: integer, format: int64 }
+        betCount: { type: integer }
+        totalWageredMinor: { type: integer, format: int64 }
+
+    FairnessChainInfo:
+      type: object
+      required: [terminatingHash, saltHex, chainLength, currentRoundId, houseEdgePct, maxCapX100, growthRatePerMs]
+      properties:
+        terminatingHash: { type: string }
+        saltHex: { type: string }
+        chainLength: { type: integer }
+        currentRoundId: { type: integer, format: int64 }
+        houseEdgePct: { type: integer }
+        maxCapX100: { type: integer, format: int64 }
+        growthRatePerMs: { type: number }
+
+    LedgerEntry:
+      type: object
+      required: [id, kind, deltaMinor, balanceAfterMinor, currency, createdAt]
+      properties:
+        id: { type: string }
+        kind:
+          type: string
+          enum: [DEPOSIT, WITHDRAW_LOCK, WITHDRAW_REFUND, BET_WAGER, BET_WIN, BET_CANCEL_REFUND]
+        deltaMinor: { type: integer, format: int64 }
+        balanceAfterMinor: { type: integer, format: int64 }
+        currency: { type: string }
+        refId: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    FaultOptions:
+      type: object
+      properties:
+        autoOutcome: { type: string, enum: ["", succeeded, failed, processing] }
+        autoOutcomeDelayMs: { type: integer, minimum: 0 }
+        webhookDelayMs: { type: integer, minimum: 0 }
+        corruptSignature: { type: boolean }
+        duplicateDeliveryCount: { type: integer, minimum: 1, maximum: 5 }
+
+    CreateDepositRequest:
+      type: object
+      required: [amountMinor]
+      properties:
+        amountMinor: { type: integer, format: int64, minimum: 100 }
+        currency: { type: string, default: USD }
+        simulateMode:
+          type: string
+          enum: [checkout, instant_success, delayed_success, instant_fail]
+          default: checkout
+        faultConfig:
+          $ref: "#/components/schemas/FaultOptions"
+
+    CreateWithdrawalRequest:
+      type: object
+      required: [amountMinor, destination]
+      properties:
+        amountMinor: { type: integer, format: int64, minimum: 100 }
+        currency: { type: string, default: USD }
+        destination:
+          type: string
+          minLength: 3
+          maxLength: 120
+        faultConfig:
+          $ref: "#/components/schemas/FaultOptions"
+
+    WalletTransaction:
+      type: object
+      required: [txId, direction, status, amount, createdAt]
+      properties:
+        txId: { type: string }
+        direction: { type: string, enum: [DEPOSIT, WITHDRAW] }
+        status: { type: string, enum: [PENDING, PROCESSING, SUCCEEDED, FAILED, EXPIRED] }
+        amount:
+          $ref: "#/components/schemas/Money"
+        providerRefId: { type: string }
+        checkoutUrl: { type: string }
+        destination: { type: string }
+        failureReason: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    ChatMessage:
+      type: object
+      required: [id, kind, username, body, createdAtMs]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [user, system] }
+        userId: { type: string }
+        username: { type: string }
+        body: { type: string }
+        createdAtMs: { type: integer, format: int64 }
+
+    BotsConfig:
+      type: object
+      required: [enabled, count]
+      properties:
+        enabled: { type: boolean }
+        count: { type: integer, minimum: 0, maximum: 50 }

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Bustabit Demo — 專案進度與架構儀表板</title>
+  <meta name="description" content="Bustabit Demo 四倉庫進度追蹤、Milestones DoD 檢核、MVP 與 Production 架構比較與 ADR 決策儀表板。">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <p class="eyebrow">bustabit-hub / Project Control</p>
+        <h1 id="project-title">Bustabit Demo 儀表板</h1>
+        <p class="subtitle" id="project-subtitle">方案 B：React + Vite + TypeScript / Go 1.27.5 / 雙向 Mock 金流微服務</p>
+      </div>
+      <div class="header-actions">
+        <label class="theme-control" for="theme-select">
+          <span class="theme-label">主題</span>
+          <select id="theme-select" aria-label="切換顯示主題">
+            <option value="system">跟隨系統</option>
+            <option value="dark">深色</option>
+            <option value="light">淺色</option>
+          </select>
+        </label>
+        <span class="updated-meta" id="updated-at">更新：2026-12-30</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section aria-labelledby="kpi-heading" class="kpi-strip">
+      <h2 id="kpi-heading" class="sr-only">關鍵專案指標</h2>
+      <article class="kpi-card">
+        <span class="kpi-label">總體進度</span>
+        <strong class="kpi-value tabular-nums" id="kpi-progress">14%</strong>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill" style="width: 14%"></div>
+        </div>
+        <span class="kpi-note" id="kpi-milestones-count">1 / 7 里程碑完成</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">當前階段</span>
+        <strong class="kpi-value" id="kpi-current">M0 完成</strong>
+        <span class="kpi-note" id="kpi-next">下一步：M0.5（Payout 擴充）</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">統一 Go 版本</span>
+        <strong class="kpi-value tabular-nums" id="kpi-go">1.27.5</strong>
+        <span class="kpi-note">Backend 與 payment-mock-service 對齊</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">帳務貨幣單位</span>
+        <strong class="kpi-value" id="kpi-currency">USD</strong>
+        <span class="kpi-note">int64 minor units（cents）</span>
+      </article>
+    </section>
+
+    <nav class="tab-bar" role="tablist" aria-label="儀表板視圖">
+      <button type="button" role="tab" id="tab-milestones" class="tab-btn" aria-selected="true" aria-controls="panel-milestones">里程碑與進度</button>
+      <button type="button" role="tab" id="tab-repos" class="tab-btn" aria-selected="false" aria-controls="panel-repos">倉庫拓撲</button>
+      <button type="button" role="tab" id="tab-architecture" class="tab-btn" aria-selected="false" aria-controls="panel-architecture">MVP vs Prod 架構</button>
+      <button type="button" role="tab" id="tab-decisions" class="tab-btn" aria-selected="false" aria-controls="panel-decisions">ADR 與風險</button>
+    </nav>
+
+    <section id="panel-milestones" role="tabpanel" aria-labelledby="tab-milestones" class="panel">
+      <div class="toolbar">
+        <div class="filter-group" role="group" aria-label="依狀態篩選里程碑">
+          <button type="button" class="filter-btn active" data-status-filter="all">全部</button>
+          <button type="button" class="filter-btn" data-status-filter="completed">已完成</button>
+          <button type="button" class="filter-btn" data-status-filter="next">下一步</button>
+          <button type="button" class="filter-btn" data-status-filter="planned">規劃中</button>
+        </div>
+        <label class="repo-filter" for="repo-filter-select">
+          <span>倉庫：</span>
+          <select id="repo-filter-select">
+            <option value="all">全部倉庫</option>
+          </select>
+        </label>
+      </div>
+      <div id="milestones-list" class="milestones-grid"></div>
+    </section>
+
+    <section id="panel-repos" role="tabpanel" aria-labelledby="tab-repos" class="panel" hidden>
+      <div tabindex="0" role="region" aria-labelledby="repos-caption" class="table-wrapper">
+        <table class="data-table" id="repos-table">
+          <caption id="repos-caption">四倉庫協作拓撲與推送節點</caption>
+          <thead>
+            <tr>
+              <th>倉庫名稱</th>
+              <th>性質</th>
+              <th>技術棧</th>
+              <th>核心職責</th>
+              <th>狀態</th>
+              <th>推送節點</th>
+            </tr>
+          </thead>
+          <tbody id="repos-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-architecture" role="tabpanel" aria-labelledby="tab-architecture" class="panel" hidden>
+      <div tabindex="0" role="region" aria-labelledby="arch-caption" class="table-wrapper">
+        <table class="data-table" id="arch-table">
+          <caption id="arch-caption">MVP（目前）與 Production（未來上線）架構元件對照</caption>
+          <thead>
+            <tr>
+              <th>架構層級</th>
+              <th>MVP（方案 B）</th>
+              <th>Production 目標架構</th>
+            </tr>
+          </thead>
+          <tbody id="arch-tbody"></tbody>
+        </table>
+      </div>
+      <p class="panel-note">
+        完整架構圖與遷移步驟請參閱 <code>docs/03-architecture-mvp.md</code>、<code>docs/04-architecture-prod.md</code> 與 <code>docs/05-mvp-to-prod-guide.md</code>。
+      </p>
+    </section>
+
+    <section id="panel-decisions" role="tabpanel" aria-labelledby="tab-decisions" class="panel" hidden>
+      <h2 class="section-heading">架構決策記錄（ADR）</h2>
+      <div tabindex="0" role="region" aria-labelledby="adr-caption" class="table-wrapper">
+        <table class="data-table" id="adr-table">
+          <caption id="adr-caption">已定案關鍵技術決策</caption>
+          <thead>
+            <tr>
+              <th>編號</th>
+              <th>主題</th>
+              <th>定案決策</th>
+            </tr>
+          </thead>
+          <tbody id="adr-tbody"></tbody>
+        </table>
+      </div>
+
+      <h2 class="section-heading">風險追蹤表（Risk Register）</h2>
+      <div tabindex="0" role="region" aria-labelledby="risk-caption" class="table-wrapper">
+        <table class="data-table" id="risk-table">
+          <caption id="risk-caption">已知工程風險與緩解策略</caption>
+          <thead>
+            <tr>
+              <th>編號</th>
+              <th>風險項目</th>
+              <th>等級</th>
+              <th>緩解措施</th>
+            </tr>
+          </thead>
+          <tbody id="risk-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>資料來源：<code>dashboard/progress.json</code><span id="data-source-note"></span></p>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

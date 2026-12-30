@@ -1,0 +1,207 @@
+{
+  "specVersion": "1.0.0",
+  "constants": {
+    "currency": "USD",
+    "houseEdgePct": 1,
+    "maxCapX100": 10000000,
+    "growthRatePerMs": 0.00006,
+    "hashBits": 52,
+    "demoChainLength": 10000
+  },
+  "hashChain": {
+    "terminalSeed": "4d773dcc97ddf76ec26eb16226f82d382df821b1c14503638009f01d0d858415",
+    "saltHex": "00000000000000000003f7a8b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0",
+    "terminatingHash": "4406bfcc3ae251fc814e61dec2975d671946449842dfdad5dde8e346cb28025f",
+    "hashes": [
+      {
+        "index": 0,
+        "hash": "4406bfcc3ae251fc814e61dec2975d671946449842dfdad5dde8e346cb28025f"
+      },
+      {
+        "index": 1,
+        "hash": "7dba2b4d2147d8600a1893376e8b99b3e2d5c65ea70637a8deb53d52f4d49cc2"
+      },
+      {
+        "index": 2,
+        "hash": "cf1dfe994eb9dee490b70142e7c3b6fac84bd54dcd2614d93a4a7119cfcf75e0"
+      },
+      {
+        "index": 3,
+        "hash": "512cdb10ed7190edd90f1e0b0d12643bbf3a867ce496c5e61da12337a937121c"
+      },
+      {
+        "index": 4,
+        "hash": "58221f365147afba5924eb4de71860f759c84842f23d8a0caef8aa83e5e1f2aa"
+      },
+      {
+        "index": 5,
+        "hash": "4d773dcc97ddf76ec26eb16226f82d382df821b1c14503638009f01d0d858415"
+      }
+    ]
+  },
+  "crashPoints": [
+    {
+      "label": "instant_bust",
+      "gameHashHex": "7a25f3601679f4133804438e4e8bbf0f07893bf7fc8f1cfdeea17f41f6d2abe8",
+      "saltHex": "00000000000000000003f7a8b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0",
+      "hmacHex": "010b41952c994996f2ad5205fd4a9b0f6f31ffa3c1ba49fd50502390ae42e804",
+      "rHex": "010b41952c994",
+      "expectedCrashPointX100": 100
+    },
+    {
+      "label": "low_1",
+      "gameHashHex": "c7e108f9417b464317ccf76cd211cfa240957f51af5c9cee2e527a584d9c3729",
+      "saltHex": "00000000000000000003f7a8b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0",
+      "hmacHex": "4ecb7c0f11b18f76e495cc20581679ee3627f99a058eda6c2a80efda21d3de6b",
+      "rHex": "4ecb7c0f11b18",
+      "expectedCrashPointX100": 143
+    },
+    {
+      "label": "low_mid_1",
+      "gameHashHex": "fd112156fe0f4904c4f8ffa3e5fa7d5d572400fafd5c98c20957862b0c70e712",
+      "saltHex": "00000000000000000003f7a8b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0",
+      "hmacHex": "a5892672d004c5ef974284e7a6c88a1d983ab36a4ccbf76c8f9b2f2f404bf9c8",
+      "rHex": "a5892672d004c",
+      "expectedCrashPointX100": 280
+    },
+    {
+      "label": "mid_1",
+      "gameHashHex": "44ffef016cb65e576511a1921251e57e1b2c6c52c2ac61e6f4460859604f3666",
+      "saltHex": "00000000000000000003f7a8b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0",
+      "hmacHex": "de40714888c57d05cc8a844374d92d21262fe9efb1e6c6128bdcc7d48eb22156",
+      "rHex": "de40714888c57",
+      "expectedCrashPointX100": 750
+    },
+    {
+      "label": "med_high_1",
+      "gameHashHex": "99bcfdb35d8f54003dbcddf2eeadd960b1d196a05637be198a0583a29c3c51d4",
+      "saltHex": "00000000000000000003f7a8b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0",
+      "hmacHex": "ea10a9c8b36ca33cb9dd57ec64069cd061457a9be4c2ebe3156e83d82c9f0624",
+      "rHex": "ea10a9c8b36ca",
+      "expectedCrashPointX100": 1155
+    },
+    {
+      "label": "high_1",
+      "gameHashHex": "beb33d33b68e5da4e3441fb706c0d99a186e963436e4c3e8766918b24686375b",
+      "saltHex": "00000000000000000003f7a8b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0",
+      "hmacHex": "fd7a6b2c7f88cdd2be29206a91d18e8879e10c115c06504380c178bedc0316a0",
+      "rHex": "fd7a6b2c7f88c",
+      "expectedCrashPointX100": 10049
+    }
+  ],
+  "rawHmacVectors": [
+    {
+      "label": "zero_instant_bust",
+      "hmacHex": "0000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expectedCrashPointX100": 100
+    },
+    {
+      "label": "edge_just_below_one_pct",
+      "hmacHex": "028f5c28f5c28000000000000000000000000000000000000000000000000000",
+      "expectedCrashPointX100": 100
+    },
+    {
+      "label": "half_range_198",
+      "hmacHex": "8000000000000000000000000000000000000000000000000000000000000000",
+      "expectedCrashPointX100": 198
+    },
+    {
+      "label": "near_max_capped",
+      "hmacHex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "expectedCrashPointX100": 10000000
+    }
+  ],
+  "growthCurve": [
+    {
+      "elapsedMs": 0,
+      "expectedMultiplierX100": 100
+    },
+    {
+      "elapsedMs": 1000,
+      "expectedMultiplierX100": 106
+    },
+    {
+      "elapsedMs": 5000,
+      "expectedMultiplierX100": 134
+    },
+    {
+      "elapsedMs": 11553,
+      "expectedMultiplierX100": 200
+    },
+    {
+      "elapsedMs": 20000,
+      "expectedMultiplierX100": 332
+    },
+    {
+      "elapsedMs": 38377,
+      "expectedMultiplierX100": 1000
+    },
+    {
+      "elapsedMs": 76753,
+      "expectedMultiplierX100": 10000
+    }
+  ],
+  "inverseGrowth": [
+    {
+      "multiplierX100": 100,
+      "expectedElapsedMs": 0
+    },
+    {
+      "multiplierX100": 101,
+      "expectedElapsedMs": 166
+    },
+    {
+      "multiplierX100": 150,
+      "expectedElapsedMs": 6758
+    },
+    {
+      "multiplierX100": 200,
+      "expectedElapsedMs": 11553
+    },
+    {
+      "multiplierX100": 1000,
+      "expectedElapsedMs": 38377
+    },
+    {
+      "multiplierX100": 10000,
+      "expectedElapsedMs": 76753
+    }
+  ],
+  "payouts": [
+    {
+      "label": "exact_235x",
+      "betMinor": 1000,
+      "cashoutX100": 235,
+      "expectedPayoutMinor": 2350,
+      "expectedProfitMinor": 1350
+    },
+    {
+      "label": "floor_fraction",
+      "betMinor": 101,
+      "cashoutX100": 155,
+      "expectedPayoutMinor": 156,
+      "expectedProfitMinor": 55
+    },
+    {
+      "label": "breakeven_100x",
+      "betMinor": 500,
+      "cashoutX100": 100,
+      "expectedPayoutMinor": 500,
+      "expectedProfitMinor": 0
+    },
+    {
+      "label": "high_roller_floor",
+      "betMinor": 33333,
+      "cashoutX100": 199,
+      "expectedPayoutMinor": 66332,
+      "expectedProfitMinor": 32999
+    },
+    {
+      "label": "large_payout",
+      "betMinor": 100000,
+      "cashoutX100": 12500,
+      "expectedPayoutMinor": 12500000,
+      "expectedProfitMinor": 12400000
+    }
+  ]
+}
