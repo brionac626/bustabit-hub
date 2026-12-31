@@ -7,3 +7,7 @@ dist/
 .env.prod
 *.sqlite
 *.db
+site/node_modules/
+site/dist/
+site/.astro/
+site/src/content/docs/

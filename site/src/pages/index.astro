@@ -1,0 +1,370 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import progress from '../../../dashboard/progress.json';
+
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const withBase = (p: string) => `${base}${p.startsWith('/') ? p : `/${p}`}`;
+
+const REPO_URLS: Record<string, string> = {
+  'bustabit-hub': 'https://github.com/brionac626/bustabit-hub',
+  'payment-mock-service': 'https://github.com/brionac626/payment-mock-service',
+  'bustabit-backend': 'https://github.com/brionac626/bustabit-backend',
+  'bustabit-frontend': 'https://github.com/brionac626/bustabit-frontend',
+};
+
+const STATUS_LABEL: Record<string, string> = {
+  completed: '已完成',
+  next: '下一步',
+  in_progress: '骨架就緒',
+  planned: '規劃中',
+};
+
+const SEVERITY_CLASS: Record<string, string> = {
+  高: 'bb-badge-high',
+  中: 'bb-badge-medium',
+  低: 'bb-badge-low',
+};
+
+const { project, repos, milestones, architectureCompare, risks, decisions } = progress;
+const nextText = project.nextMilestone ? `下一步：${project.nextMilestone}` : '全里程碑已達標 🎉';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: `${project.name} 進度與架構儀表板`,
+    description: project.subtitle,
+    template: 'splash',
+    hero: {
+      tagline: project.subtitle,
+      actions: [
+        { text: '瀏覽架構與規格文件', link: withBase('/docs/01-product-spec/'), icon: 'open-book' },
+        { text: 'MVP vs Production 藍圖', link: withBase('/docs/04-architecture-prod/'), variant: 'secondary' },
+        { text: 'Production 快速建置', link: withBase('/prod-quickstart/'), variant: 'minimal' },
+      ],
+    },
+  }}
+>
+  <div class="not-content bustabit-dashboard">
+    <div class="bb-hero-actions">
+      <div class="bb-quick-links">
+        <a class="bb-quick-link primary" href={withBase('/docs/03-architecture-mvp/')}>MVP 架構圖</a>
+        <a class="bb-quick-link" href={withBase('/docs/06-milestones/')}>Milestones 詳細文件</a>
+        <a class="bb-quick-link" href={withBase('/specs/ws-protocol/')}>WebSocket 協議</a>
+        <a class="bb-quick-link" href={withBase('/specs/mock-payment-spec/')}>Mock 金流契約</a>
+        <a class="bb-quick-link" href={withBase('/prod-quickstart/seeding-event-sop/')}>Seeding Event SOP</a>
+      </div>
+      <span class="bb-updated">更新：{project.updatedAt} · build-time 同步 <code>progress.json</code></span>
+    </div>
+
+    <section aria-label="關鍵專案指標" class="bb-kpi-strip">
+      <article class="bb-kpi-card">
+        <span class="bb-kpi-label">總體進度</span>
+        <strong class="bb-kpi-value bb-tabular">{project.overallProgressPct}%</strong>
+        <div class="bb-progress-track" aria-hidden="true">
+          <div class="bb-progress-fill" style={`width: ${project.overallProgressPct}%`}></div>
+        </div>
+        <span class="bb-kpi-note">{project.completedMilestones} / {project.totalMilestones} 里程碑完成</span>
+      </article>
+      <article class="bb-kpi-card">
+        <span class="bb-kpi-label">當前階段</span>
+        <strong class="bb-kpi-value">{project.currentMilestone} 完成</strong>
+        <span class="bb-kpi-note">{nextText}</span>
+      </article>
+      <article class="bb-kpi-card">
+        <span class="bb-kpi-label">統一 Go 版本</span>
+        <strong class="bb-kpi-value bb-tabular">{project.goVersion}</strong>
+        <span class="bb-kpi-note">Backend 與 payment-mock-service 對齊</span>
+      </article>
+      <article class="bb-kpi-card">
+        <span class="bb-kpi-label">帳務貨幣單位</span>
+        <strong class="bb-kpi-value">{project.currency}</strong>
+        <span class="bb-kpi-note">int64 minor units（cents）</span>
+      </article>
+    </section>
+
+    <nav class="bb-tab-bar" role="tablist" aria-label="儀表板視圖">
+      <button type="button" role="tab" id="tab-milestones" class="bb-tab-btn" aria-selected="true" aria-controls="panel-milestones">里程碑與進度</button>
+      <button type="button" role="tab" id="tab-repos" class="bb-tab-btn" aria-selected="false" aria-controls="panel-repos">倉庫拓撲</button>
+      <button type="button" role="tab" id="tab-architecture" class="bb-tab-btn" aria-selected="false" aria-controls="panel-architecture">MVP vs Prod 架構</button>
+      <button type="button" role="tab" id="tab-decisions" class="bb-tab-btn" aria-selected="false" aria-controls="panel-decisions">ADR 與風險</button>
+    </nav>
+
+    <section id="panel-milestones" role="tabpanel" aria-labelledby="tab-milestones">
+      <div class="bb-toolbar">
+        <div class="bb-filter-group" role="group" aria-label="依狀態篩選里程碑">
+          <button type="button" class="bb-filter-btn active" data-status-filter="all">全部</button>
+          <button type="button" class="bb-filter-btn" data-status-filter="completed">已完成</button>
+          <button type="button" class="bb-filter-btn" data-status-filter="next">下一步</button>
+          <button type="button" class="bb-filter-btn" data-status-filter="planned">規劃中</button>
+        </div>
+        <label class="bb-repo-filter" for="bb-repo-filter-select">
+          <span>倉庫：</span>
+          <select id="bb-repo-filter-select" class="bb-select">
+            <option value="all">全部倉庫</option>
+            {repos.map((r) => (
+              <option value={r.name}>{r.name}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div class="bb-milestones-grid" id="bb-milestones-list">
+        {milestones.map((m) => {
+          const doneCount = m.dod.filter((d) => d.done).length;
+          return (
+            <article
+              class="bb-milestone-card"
+              data-status={m.status}
+              data-repos={m.repos.join(',')}
+            >
+              <div class="bb-milestone-head">
+                <div class="bb-milestone-title-row">
+                  <span class="bb-milestone-id">{m.id}</span>
+                  <h3 class="bb-milestone-title">{m.title}</h3>
+                </div>
+                <div class="bb-milestone-title-row">
+                  {m.pushNode && <span class="bb-push-tag">{m.pushNode}</span>}
+                  <span class={`bb-badge bb-badge-${m.status}`}>{STATUS_LABEL[m.status] || m.status}</span>
+                </div>
+              </div>
+              <p class="bb-milestone-summary">{m.summary}</p>
+              <div class="bb-milestone-meta">
+                {m.repos.map((repoName) => (
+                  <span class="bb-repo-chip">{repoName}</span>
+                ))}
+              </div>
+              <details class="bb-dod-details" open={m.status === 'completed' || m.status === 'next'}>
+                <summary>驗收標準（DoD）：{doneCount} / {m.dod.length} 完成</summary>
+                <ul class="bb-dod-list">
+                  {m.dod.map((item) => (
+                    <li class={item.done ? 'bb-dod-item done' : 'bb-dod-item'}>
+                      <span class="bb-dod-mark">{item.done ? '[x]' : '[ ]'}</span>
+                      <span>{item.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </article>
+          );
+        })}
+        <div id="bb-empty-state" class="bb-empty-state" hidden>
+          沒有符合目前篩選條件的里程碑。
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-repos" role="tabpanel" aria-labelledby="tab-repos" hidden>
+      <div tabindex="0" role="region" aria-labelledby="repos-caption" class="bb-table-wrapper">
+        <table class="bb-data-table">
+          <caption id="repos-caption">四倉庫協作拓撲與推送節點</caption>
+          <thead>
+            <tr>
+              <th>倉庫名稱</th>
+              <th>性質</th>
+              <th>技術棧</th>
+              <th>核心職責</th>
+              <th>狀態</th>
+              <th>推送節點</th>
+            </tr>
+          </thead>
+          <tbody>
+            {repos.map((r) => (
+              <tr>
+                <th>
+                  <a
+                    class="bb-link"
+                    href={REPO_URLS[r.name] ?? `https://github.com/brionac626/${r.name}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {r.name}
+                  </a>
+                </th>
+                <td>{r.kind}</td>
+                <td>{r.stack}</td>
+                <td>{r.role}</td>
+                <td>
+                  <span class={`bb-badge bb-badge-${r.status}`}>{STATUS_LABEL[r.status] || r.status}</span>
+                </td>
+                <td>{r.pushCheckpoint}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden>
+      <div tabindex="0" role="region" aria-labelledby="arch-caption" class="bb-table-wrapper">
+        <table class="bb-data-table">
+          <caption id="arch-caption">MVP（目前）與 Production（未來上線）架構元件對照</caption>
+          <thead>
+            <tr>
+              <th>架構層級</th>
+              <th>MVP（方案 B）</th>
+              <th>Production 目標架構</th>
+            </tr>
+          </thead>
+          <tbody>
+            {architectureCompare.map((row) => (
+              <tr>
+                <th>{row.layer}</th>
+                <td>{row.mvp}</td>
+                <td>{row.prod}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="bb-panel-note">
+        完整架構圖與遷移步驟請參閱：
+        <a class="bb-link" href={withBase('/docs/03-architecture-mvp/')}>03 MVP 架構</a>、
+        <a class="bb-link" href={withBase('/docs/04-architecture-prod/')}>04 Production 架構</a> 與
+        <a class="bb-link" href={withBase('/docs/05-mvp-to-prod-guide/')}>05 MVP → Prod 遷移指引</a>。
+      </p>
+    </section>
+
+    <section id="panel-decisions" role="tabpanel" aria-labelledby="tab-decisions" hidden>
+      <h2 class="bb-section-heading">架構決策記錄（ADR）</h2>
+      <div tabindex="0" role="region" aria-labelledby="adr-caption" class="bb-table-wrapper">
+        <table class="bb-data-table">
+          <caption id="adr-caption">已定案關鍵技術決策</caption>
+          <thead>
+            <tr>
+              <th>編號</th>
+              <th>主題</th>
+              <th>定案決策</th>
+            </tr>
+          </thead>
+          <tbody>
+            {decisions.map((d) => (
+              <tr>
+                <th class="bb-tabular">{d.id}</th>
+                <td>{d.topic}</td>
+                <td>{d.decision}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="bb-section-heading">風險追蹤表（Risk Register）</h2>
+      <div tabindex="0" role="region" aria-labelledby="risk-caption" class="bb-table-wrapper">
+        <table class="bb-data-table">
+          <caption id="risk-caption">已知工程風險與緩解策略</caption>
+          <thead>
+            <tr>
+              <th>編號</th>
+              <th>風險項目</th>
+              <th>等級</th>
+              <th>緩解措施</th>
+            </tr>
+          </thead>
+          <tbody>
+            {risks.map((r) => (
+              <tr>
+                <th class="bb-tabular">{r.id}</th>
+                <td>{r.title}</td>
+                <td>
+                  <span class={`bb-badge ${SEVERITY_CLASS[r.severity] || 'bb-badge-low'}`}>{r.severity}</span>
+                </td>
+                <td>{r.mitigation}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="bb-footer">
+      <span>
+        資料來源：
+        <a
+          class="bb-link"
+          href="https://github.com/brionac626/bustabit-hub/blob/main/dashboard/progress.json"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          dashboard/progress.json
+        </a>
+        （build time 靜態嵌入，零重複快照）
+      </span>
+      <div class="bb-footer-links">
+        <a class="bb-link" href={withBase('/docs/06-milestones/')}>Milestones 文件</a>
+        <a
+          class="bb-link"
+          href="https://github.com/brionac626/bustabit-hub/blob/main/specs/api-openapi.yaml"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          OpenAPI 3.1
+        </a>
+        <a class="bb-link" href={withBase('/prod-quickstart/')}>快速建置指引</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-bb-tab], .bb-tab-btn'));
+    const activateTab = (activeTab: HTMLButtonElement) => {
+      tabs.forEach((tab) => {
+        const selected = tab === activeTab;
+        tab.setAttribute('aria-selected', String(selected));
+        const panelId = tab.getAttribute('aria-controls');
+        if (panelId) {
+          const panel = document.getElementById(panelId);
+          if (panel) panel.hidden = !selected;
+        }
+      });
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => activateTab(tab));
+      tab.addEventListener('keydown', (event) => {
+        const idx = tabs.indexOf(tab);
+        let nextIdx = -1;
+        if (event.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        if (nextIdx >= 0) {
+          event.preventDefault();
+          tabs[nextIdx].focus();
+          activateTab(tabs[nextIdx]);
+        }
+      });
+    });
+
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.bb-milestone-card'));
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-status-filter]'));
+    const repoSelect = document.getElementById('bb-repo-filter-select') as HTMLSelectElement | null;
+    const emptyState = document.getElementById('bb-empty-state');
+
+    let statusFilter = 'all';
+    let repoFilter = 'all';
+
+    const applyFilters = () => {
+      let visible = 0;
+      cards.forEach((card) => {
+        const matchStatus = statusFilter === 'all' || card.dataset.status === statusFilter;
+        const cardRepos = (card.dataset.repos || '').split(',').filter(Boolean);
+        const matchRepo = repoFilter === 'all' || cardRepos.includes(repoFilter);
+        const show = matchStatus && matchRepo;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (emptyState) emptyState.hidden = visible > 0;
+    };
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        statusFilter = btn.dataset.statusFilter || 'all';
+        filterButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        applyFilters();
+      });
+    });
+
+    repoSelect?.addEventListener('change', () => {
+      repoFilter = repoSelect.value;
+      applyFilters();
+    });
+  </script>
+</StarlightPage>

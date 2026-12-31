@@ -10,7 +10,7 @@
 
 | 倉庫名稱 | 性質 | 核心技術棧 / 版本 | 職責 |
 | :--- | :--- | :--- | :--- |
-| **[`bustabit-hub`](https://github.com/brionac626/bustabit-hub)**（本倉） | Public（已同步最新） | Markdown, Mermaid, OpenAPI 3.1, Compose, HTML | 專案儀表板、規格契約、數學測試向量、雙架構文件、`prod-quickstart/` |
+| **[`bustabit-hub`](https://github.com/brionac626/bustabit-hub)**（本倉） | Public（GitHub Pages 已整合） | Astro 7, Starlight, Mermaid, OpenAPI 3.1, Compose | 專案儀表板、完整文件站、規格契約、數學向量、`prod-quickstart/` |
 | **[`payment-mock-service`](https://github.com/brionac626/payment-mock-service)** | Public（策略 B，已推送 `bc4ee01`） | **Go `1.27.5`**, Echo v4, SQLite/Postgres/Memory | 獨立雙向 Mock 金流微服務（既有 Pay-in + M0.5 Payouts 出金，Actions `v7` CI 綠） |
 | **[`bustabit-backend`](https://github.com/brionac626/bustabit-backend)** | Public（已推送 `ef8b30d`） | **Go `1.27.5`**, 純 Go SQLite WAL, WebSocket, Docker | 權威遊戲引擎、反向雜湊鏈、整數帳本、聊天、Bots、`/metrics`（Actions `v7` CI 綠） |
 | **[`bustabit-frontend`](https://github.com/brionac626/bustabit-frontend)** | Public（已推送 `1bdcf11`） | Node 22, React, Vite, TS, Canvas, Web Crypto, Nginx | 60fps 動態曲線、Auto-Bet、聊天室、錢包介面、獨立驗證器（Actions `v7` CI 綠） |
@@ -31,16 +31,18 @@
 
 ---
 
-## 互動式進度儀表板
+## 互動式進度儀表板與文件站（Astro 7 + Starlight）
 
-除本頁 Markdown 總表外，本倉亦附帶零依賴靜態 HTML 互動儀表板（支援篩選里程碑、展開 DoD 檢核清單、檢視 MVP vs Prod 架構比較與深淺色主題）：
+儀表板已升級為 **Astro 7 + Starlight + `astro-mermaid`** 靜態網站（位於 [`site/`](site/)），以 [`dashboard/progress.json`](dashboard/progress.json) 與既有 `docs/`、`specs/`、`prod-quickstart/` Markdown 為單一資料來源，內建 **Mermaid 圖表渲染**、**深淺色主題** 與 **Pagefind 全文搜尋**，並於每次建置自動改寫與稽核全部站內／站外連結：
 
-```bash
-make serve-dashboard
-# 開啟 http://localhost:4173
-```
-
-亦可直接以瀏覽器開啟 [`dashboard/index.html`](dashboard/index.html)（內建 `file://` 降級資料快照）。
+- **線上查看（GitHub Pages）**：[https://brionac626.github.io/bustabit-hub/](https://brionac626.github.io/bustabit-hub/)（推送至 `main` 自動驗證、建置並部署）
+- **本地查看（Astro 開發／預覽伺服器）**：
+  ```bash
+  npm --prefix site ci
+  make serve-dashboard
+  # 開啟 http://localhost:4173/bustabit-hub/
+  ```
+- **自動化依賴更新**：四個專案倉庫皆已配置 `.github/dependabot.yml`，每週一 `09:00`（`Asia/Taipei`）自動檢查 **`github-actions`** 版本更新（合併為單一 PR）。
 
 ---
 
