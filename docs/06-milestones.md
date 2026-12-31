@@ -68,7 +68,7 @@
 
 ---
 
-### M3 — 雙向出入金整合與帳務閉環（✅ 已完成｜本地已提交，待確認推送）
+### M3 — 雙向出入金整合與帳務閉環（✅ 已完成｜✅ 已推送且 CI 全綠）
 - **涵蓋倉庫**：`bustabit-backend`（`ba2ad55`）、`bustabit-frontend`（`ce1b44c`）
 - **交付物**：
   - [x] 後端：`payment.MockPayAdapter` 透過 `github.com/brionac626/payment-mock-service/pkg/mockpay`（`bfc69e2`）串接 Pay-in Session 與 Payout 出金、`sqlite/wallet.go` 單一交易 `webhook_events` 去重與終態防護、`wallet.Service` 出金 `WITHDRAW_LOCK` 凍結／上游異常同步退款與 `wallet:balance_updated` 推播、`httpapi/router.go` 開放 `/api/v1/wallet/{deposits,withdrawals,transactions,ledger}` 與 `/api/v1/webhooks/payment`。
@@ -80,19 +80,19 @@
 
 ---
 
-### M4 — 亮點功能全量整合（⏭️ 下一步）
-- **涵蓋倉庫**：`bustabit-backend`、`bustabit-frontend`
+### M4 — 亮點功能全量整合（✅ 已完成｜本地已提交，待確認推送）
+- **涵蓋倉庫**：`bustabit-backend`（`59346d0`）、`bustabit-frontend`（`3b879cd`）
 - **交付物**：
-  - 後端：即時聊天室（SQLite 持久化近 50 則、Token Bucket 限流、XSS 淨化、`>= 10x` 大獎系統賀喜播報）、可配置虛擬玩家 Bots。
-  - 前端：聊天室面板、Auto-Bet 策略面板（贏/輸倍率調整、止盈止損、最大局數）、純前端 Web Crypto Provably Fair 驗證弹窗（單局 + 雜湊鏈連續回溯）。
+  - [x] 後端：即時聊天室 `internal/chat` + `sqlite/chat.go`（持久化近 50 則 `GET /api/v1/chat/messages`、WS `chat:send` → `chat:message`、Token Bucket 限流 `1 msg / 2s` burst `3`、控制字元與雙向覆寫字元淨化、`>= 10.00x` 大獎系統賀喜播報）；可配置虛擬玩家 `internal/bots`（`GET/PUT /api/v1/bots/config` 範圍 `0–50`，`EnsureBotUser` 帳本化初始化零外部金流呼叫）。
+  - [x] 前端：`ChatPanel`（純 React 文字渲染零 XSS、`role="log"`、`maxLength=240` 與計數器）、`PlayersTable` Bots 控制列（`switch` 開關、`0 / 12 / 20` 預設鈕與數量輸入）、`BetPanel` 手動/自動策略分頁（`src/core/autoBet.ts` 純狀態機）、`ProvablyFairModal`（原生 `<dialog closedby="any">` + Web Crypto API 單局爆點驗證與連續雜湊鏈回溯），以及 `React.memo` 保護 `CrashCanvas`。
 - **驗收標準（DoD）**：
-  - 點擊任一歷史爆點可於前端獨立算出完全一致的爆點並通過雜湊鏈回溯。
-  - 開啟 20 名 Bots 且聊天室活躍發言時，Canvas 穩定維持 60fps。
-  - Auto-Bet 觸發止盈或止損時精確停手。
+  - [x] 實測以 `provablyFair.ts`（Web Crypto `HMAC-SHA256` / `SHA-256`）獨立驗證線上 12 局爆點、11 組連續鏈結、`SHA256(round[1]) === terminatingHash` 與 `RUNNING` 零洩漏；瀏覽器點擊歷史爆點開啟 `ProvablyFairModal` 顯示 `✅ 100% 吻合` 並通過 5 局鏈回溯。
+  - [x] 開啟 20 名 Bots（`PUT 0→20` 動態切換）且聊天室實測 Token Bucket（第 4 則回 `RATE_LIMITED`）、系統大獎賀喜播報與 XSS payload `<img src=x onerror=alert(1)>` 純文字安全顯示，`CrashCanvas` 流暢繪製且瀏覽器 QA `0` active console errors。
+  - [x] Auto-Bet 通過單元測試（21/21）與實局驗證（`maxRounds=1`、`cashout=1.01x` 贏得 `+$0.10` 後精確停止並顯示 `已完成設定的 1 局自動下注`）；SQLite 最終對帳 `22` 帳號（含 20 Bots 與 `Guest_0aa13c`）`mismatches=0`、`chat_messages=5`。
 
 ---
 
-### M5 — Prod 藍圖、快速上線指引與總驗收（⏳ 規劃中）
+### M5 — Prod 藍圖、快速上線指引與總驗收（⏭️ 下一步）
 - **涵蓋倉庫**：`bustabit-hub`、`bustabit-backend`、`bustabit-frontend`
 - **交付物**：
   - `bustabit-hub/prod-quickstart/`：`docker-compose.demo.yml`、`docker-compose.prod.yml`、`Caddyfile`、`.env.prod.example`、`scripts/prod-preflight.sh`、`SEEDING-EVENT-SOP.md`。

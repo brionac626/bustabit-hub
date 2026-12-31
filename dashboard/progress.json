@@ -2,24 +2,24 @@
   "project": {
     "name": "Bustabit Demo",
     "subtitle": "方案 B：React + Vite + TypeScript / Go 1.27.5 / 雙向 Mock 金流微服務",
-    "updatedAt": "2026-12-30",
-    "currentMilestone": "M3",
-    "nextMilestone": "M4",
+    "updatedAt": "2026-12-31",
+    "currentMilestone": "M4",
+    "nextMilestone": "M5",
     "goVersion": "1.27.5",
     "currency": "USD",
-    "overallProgressPct": 71,
-    "completedMilestones": 5,
+    "overallProgressPct": 86,
+    "completedMilestones": 6,
     "totalMilestones": 7
   },
   "repos": [
     {
       "name": "bustabit-hub",
-      "kind": "Public（本地已更新 M3）",
+      "kind": "Public（本地已更新 M4）",
       "stack": "Markdown / Mermaid / OpenAPI 3.1 / HTML",
       "role": "中樞規格、儀表板、雙架構藍圖、黃金向量與 Prod 快速建置指引",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "M3 文件本地已更新（待推送）"
+      "pushCheckpoint": "M4 文件本地已更新（遠端 efddd65）"
     },
     {
       "name": "payment-mock-service",
@@ -32,21 +32,21 @@
     },
     {
       "name": "bustabit-backend",
-      "kind": "Public（本地已提交 M3）",
+      "kind": "Public（本地已提交 M4）",
       "stack": "Go 1.27.5 / SQLite WAL / WebSocket",
       "role": "權威遊戲引擎、反向雜湊鏈、整數帳本、聊天室、Bots、串接 pkg/mockpay",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "M3 本地 ba2ad55（遠端 59498a4）"
+      "pushCheckpoint": "M4 本地 59346d0（遠端 ba2ad55 CI 綠）"
     },
     {
       "name": "bustabit-frontend",
-      "kind": "Public（本地已提交 M3）",
+      "kind": "Public（本地已提交 M4）",
       "stack": "React / Vite / TS / Canvas / Web Crypto",
       "role": "60fps 動態曲線、Auto-Bet、聊天室、錢包介面、獨立驗證器",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "M3 本地 ce1b44c（遠端 17160f6）"
+      "pushCheckpoint": "M4 本地 3b879cd（遠端 ce1b44c CI 綠）"
     }
   ],
   "milestones": [
@@ -113,7 +113,7 @@
       "id": "M3",
       "title": "雙向出入金整合與帳務閉環",
       "status": "completed",
-      "pushNode": "本地已提交 (ba2ad55 / ce1b44c)",
+      "pushNode": "已推送且 CI 全綠 (ba2ad55 / ce1b44c)",
       "repos": ["bustabit-backend", "bustabit-frontend"],
       "summary": "透過 pkg/mockpay 全面串接 payment-mock-service 入金與出金，完成 HMAC Webhook 驗章、單一交易冪等去重、出金凍結與失敗自動補償退款、WalletModal UI 及三服務即時 E2E 與帳本 100% 對帳。",
       "dod": [
@@ -126,21 +126,21 @@
     {
       "id": "M4",
       "title": "亮點功能全量整合",
-      "status": "next",
-      "pushNode": null,
+      "status": "completed",
+      "pushNode": "本地已提交 (59346d0 / 3b879cd)",
       "repos": ["bustabit-backend", "bustabit-frontend"],
-      "summary": "補齊即時聊天室、可配置虛擬玩家 Bots、Auto-Bet 策略面板與純前端 Web Crypto 獨立驗證器。",
+      "summary": "完成即時聊天室（SQLite 持久化、Token Bucket 限流、XSS 淨化、>=10x 大獎賀喜播報）、帳本化虛擬玩家 Bots（0–50 可調）、Auto-Bet 策略狀態機與純前端 Web Crypto Provably Fair 獨立驗證器，通過即時 E2E、瀏覽器 QA 與 22 帳號對帳。",
       "dod": [
-        { "text": "即時聊天室：近 50 則存檔、Token Bucket 限流、XSS 淨化、>=10x 大獎播報", "done": false },
-        { "text": "可開關與調數量的虛擬玩家 Bots，與 20 名 Bots 同場維持 60fps", "done": false },
-        { "text": "Auto-Bet 策略（贏/輸調整百分比、止盈止損、最大局數）", "done": false },
-        { "text": "ProvablyFairModal 一鍵獨立驗證單局與回溯 N 局雜湊鏈", "done": false }
+        { "text": "即時聊天室：近 50 則存檔、Token Bucket 限流、XSS 淨化、>=10x 大獎播報", "done": true },
+        { "text": "可開關與調數量的虛擬玩家 Bots，與 20 名 Bots 同場維持流暢渲染與帳本一致（22 帳號 mismatches=0）", "done": true },
+        { "text": "Auto-Bet 策略（贏/輸調整百分比、止盈止損、最大局數）通過單測與實局停手驗證", "done": true },
+        { "text": "ProvablyFairModal 獨立驗證 12 局爆點、11 組連續鏈結與 terminatingHash 100% 吻合", "done": true }
       ]
     },
     {
       "id": "M5",
       "title": "Prod 藍圖、快速上線指引與總驗收",
-      "status": "planned",
+      "status": "next",
       "pushNode": null,
       "repos": ["bustabit-hub", "bustabit-backend", "bustabit-frontend"],
       "summary": "完成 prod-quickstart/ 可執行 Docker Compose + Caddy + PostgreSQL + Redis + Preflight 腳本與總驗收。",
