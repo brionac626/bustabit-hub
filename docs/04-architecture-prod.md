@@ -1,6 +1,6 @@
 # 04 — Production 正式上線架構藍圖
 
-本文件描述將 Bustabit Demo 升級至**可承受真實高併發、真實金流與外部稽核**的目標上線架構。實際可於單機 / VPS 10 分鐘拉起的簡化版編排檔將於 **M5** 交付於 [`../prod-quickstart/`](../prod-quickstart/README.md)；下方同時涵蓋**多節點雲端水平擴展架構**（K8s / Cloud Run + Managed DB）。
+本文件描述將 Bustabit Demo 升級至**可承受真實高併發、真實金流與外部稽核**的目標上線架構。實際可於單機 / VPS 10 分鐘拉起的簡化版編排檔已於 **M5** 交付於 [`../prod-quickstart/`](../prod-quickstart/README.md)；下方同時涵蓋**多節點雲端水平擴展架構**（K8s / Cloud Run + Managed DB）。
 
 ---
 

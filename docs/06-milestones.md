@@ -80,8 +80,8 @@
 
 ---
 
-### M4 — 亮點功能全量整合（✅ 已完成｜本地已提交，待確認推送）
-- **涵蓋倉庫**：`bustabit-backend`（`59346d0`）、`bustabit-frontend`（`3b879cd`）
+### M4 — 亮點功能全量整合（✅ 已完成｜✅ 已推送且 CI 全綠）
+- **涵蓋倉庫**：`bustabit-backend`（`59346d0`、`5f69605` 修正計時器競態）、`bustabit-frontend`（`3b879cd`）
 - **交付物**：
   - [x] 後端：即時聊天室 `internal/chat` + `sqlite/chat.go`（持久化近 50 則 `GET /api/v1/chat/messages`、WS `chat:send` → `chat:message`、Token Bucket 限流 `1 msg / 2s` burst `3`、控制字元與雙向覆寫字元淨化、`>= 10.00x` 大獎系統賀喜播報）；可配置虛擬玩家 `internal/bots`（`GET/PUT /api/v1/bots/config` 範圍 `0–50`，`EnsureBotUser` 帳本化初始化零外部金流呼叫）。
   - [x] 前端：`ChatPanel`（純 React 文字渲染零 XSS、`role="log"`、`maxLength=240` 與計數器）、`PlayersTable` Bots 控制列（`switch` 開關、`0 / 12 / 20` 預設鈕與數量輸入）、`BetPanel` 手動/自動策略分頁（`src/core/autoBet.ts` 純狀態機）、`ProvablyFairModal`（原生 `<dialog closedby="any">` + Web Crypto API 單局爆點驗證與連續雜湊鏈回溯），以及 `React.memo` 保護 `CrashCanvas`。
@@ -89,18 +89,21 @@
   - [x] 實測以 `provablyFair.ts`（Web Crypto `HMAC-SHA256` / `SHA-256`）獨立驗證線上 12 局爆點、11 組連續鏈結、`SHA256(round[1]) === terminatingHash` 與 `RUNNING` 零洩漏；瀏覽器點擊歷史爆點開啟 `ProvablyFairModal` 顯示 `✅ 100% 吻合` 並通過 5 局鏈回溯。
   - [x] 開啟 20 名 Bots（`PUT 0→20` 動態切換）且聊天室實測 Token Bucket（第 4 則回 `RATE_LIMITED`）、系統大獎賀喜播報與 XSS payload `<img src=x onerror=alert(1)>` 純文字安全顯示，`CrashCanvas` 流暢繪製且瀏覽器 QA `0` active console errors。
   - [x] Auto-Bet 通過單元測試（21/21）與實局驗證（`maxRounds=1`、`cashout=1.01x` 贏得 `+$0.10` 後精確停止並顯示 `已完成設定的 1 局自動下注`）；SQLite 最終對帳 `22` 帳號（含 20 Bots 與 `Guest_0aa13c`）`mismatches=0`、`chat_messages=5`。
+  - [x] 修正 `internal/engine/engine.go` 計時器先於廣播註冊，通過 `go test -race -count=20 ./internal/engine`；GitHub Actions CI（`52916615458` / `52916174057`）全綠。
 
 ---
 
-### M5 — Prod 藍圖、快速上線指引與總驗收（⏭️ 下一步）
-- **涵蓋倉庫**：`bustabit-hub`、`bustabit-backend`、`bustabit-frontend`
+### M5 — Prod 藍圖、快速上線指引與總驗收（✅ 已完成｜本地已提交，待確認推送）
+- **涵蓋倉庫**：`bustabit-hub`（本地更新）、`bustabit-backend`（`06338e8`）、`bustabit-frontend`（`97f0590`）
 - **交付物**：
-  - `bustabit-hub/prod-quickstart/`：`docker-compose.demo.yml`、`docker-compose.prod.yml`、`Caddyfile`、`.env.prod.example`、`scripts/prod-preflight.sh`、`SEEDING-EVENT-SOP.md`。
-  - `bustabit-backend` / `bustabit-frontend` 正式 Multi-stage Dockerfile（Go `1.27.5` / Nginx）。
-  - 儀表板更新至 100%。
+  - [x] `bustabit-hub/prod-quickstart/`：`demo/merchants.demo.yaml`、`docker-compose.demo.yml`、`docker-compose.prod.yml`、`Caddyfile`、`monitoring/prometheus.yml`、`monitoring/grafana/provisioning/datasources/prometheus.yml`、`.env.prod.example`、`scripts/prod-preflight.sh`、`scripts/demo-smoke.sh`、`SEEDING-EVENT-SOP.md`。
+  - [x] `bustabit-backend`：Go `1.27.5` 多階段 `Dockerfile`（含 `server` 與 `seedgen`，`alpine:3.21` 非 root）、`.dockerignore`、`BUSTABIT_DB_PATH` / `AUTO_SEED_SALT_HEX` 環境變數支援、零依賴 Prometheus `GET /metrics` 端點與 CI Docker 建置檢查。
+  - [x] `bustabit-frontend`：Node 22 + Nginx 1.27 多階段 `Dockerfile`（`NGINX_ENVSUBST_FILTER=^BACKEND_UPSTREAM$`）、`nginx/default.conf.template`（`/api` / `/ws` / `/healthz` / `/readyz` 代理與安全標頭）、`TopBar` `M5` 標記與 CI `lint` + Docker 建置檢查。
+  - [x] `bustabit-hub/dashboard/` 更新至 **100%（7/7）**，擴充 `Makefile validate` 涵蓋 `FALLBACK_DATA` 一致性、`bash -n` 與所有 Compose/監控 YAML 語法檢查。
 - **驗收標準（DoD）**：
-  - 依 `prod-quickstart/README.md` 可一鍵拉起完整容器堆疊並通過健康檢查與 E2E 冒煙測試。
-  - 所有倉庫測試、靜態分析與映像建置全綠。
+  - [x] `docker-compose.demo.yml` 一鍵拉起三服務健康運行，通過 `demo-smoke.sh`（Nginx 代理、`/metrics`、雙向入金 `$50` 與出金 `$25` Webhook、Bots、零洩漏、WS 聊天）、`prod-preflight.sh --live-only`、容器化 `/app/seedgen` 與 `http://localhost:3000` 瀏覽器 QA（`0` active app errors）。
+  - [x] `docker-compose.prod.yml config --quiet`、`caddy validate`（Valid configuration）與 `prod-preflight.sh` 正反向測試（`27 passed, 0 failed`）全綠。
+  - [x] 前後端靜態檢查、單元/競態測試與 Docker 映像建置（`bustabit-backend:m5`、`bustabit-frontend:m5`）及 `bustabit-hub` `make validate` 全綠。
 
 ---
 

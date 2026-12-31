@@ -1,0 +1,78 @@
+services:
+  payment-mock:
+    build:
+      context: ${PAYMENT_MOCK_CONTEXT:-../../payment-mock-service}
+    restart: unless-stopped
+    environment:
+      PORT: "8081"
+      STORAGE_DRIVER: memory
+      MERCHANTS_CONFIG: /etc/payment-mock/merchants.yaml
+      PUBLIC_BASE_URL: http://localhost:${PAYMENT_MOCK_PORT:-8081}
+      WEBHOOK_POLL_INTERVAL: 100ms
+    volumes:
+      - ./demo/merchants.demo.yaml:/etc/payment-mock/merchants.yaml:ro
+    ports:
+      - "${PAYMENT_MOCK_PORT:-8081}:8081"
+    # Note: payment-mock-service runs on distroless/static without shell or wget.
+    networks:
+      - bustabit-demo-net
+
+  bustabit-backend:
+    build:
+      context: ${BACKEND_CONTEXT:-../../bustabit-backend}
+    restart: unless-stopped
+    depends_on:
+      - payment-mock
+    environment:
+      PORT: "8080"
+      DB_PATH: /data/bustabit.db
+      AUTO_SEED_CHAIN: "true"
+      WAITING_DURATION_MS: ${WAITING_DURATION_MS:-5000}
+      CRASHED_DURATION_MS: ${CRASHED_DURATION_MS:-3000}
+      BOTS_ENABLED: ${BOTS_ENABLED:-true}
+      BOTS_COUNT: ${BOTS_COUNT:-12}
+      PAYMENT_MOCK_BASE_URL: http://payment-mock:8081
+      PAYMENT_MOCK_PUBLIC_URL: http://localhost:${PAYMENT_MOCK_PORT:-8081}
+      PAYMENT_MOCK_API_KEY: bustabit-demo-api-key
+      PAYMENT_MOCK_WEBHOOK_SECRET: bustabit-demo-webhook-secret
+      PUBLIC_WEBHOOK_URL: http://bustabit-backend:8080/api/v1/webhooks/payment
+      FRONTEND_RETURN_URL: http://localhost:${FRONTEND_PORT:-3000}/?wallet=return
+    volumes:
+      - bustabit_demo_data:/data
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    networks:
+      - bustabit-demo-net
+
+  bustabit-frontend:
+    build:
+      context: ${FRONTEND_CONTEXT:-../../bustabit-frontend}
+    restart: unless-stopped
+    depends_on:
+      bustabit-backend:
+        condition: service_healthy
+    environment:
+      BACKEND_UPSTREAM: bustabit-backend:8080
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - bustabit-demo-net
+
+volumes:
+  bustabit_demo_data:
+
+networks:
+  bustabit-demo-net:
+    driver: bridge

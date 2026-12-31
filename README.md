@@ -2,7 +2,7 @@
 
 本倉庫是 **Bustabit（Crash 類型即時多人遊戲）Demo** 的中樞倉庫（Single Source of Truth），統一管理產品規格、技術選型決策（ADR）、跨倉 API / WebSocket 契約、黃金數學測試向量、MVP 與 Production 雙架構藍圖、進度儀表板與快速上線指引。
 
-> **當前進度**：**M0、M0.5（PR #1 已合併 `bfc69e2`）、M1、M2、M3（已推送且 CI 全綠）與 M4 已完成**（進度 **86%，6/7**；M4 提交 `59346d0` / `3b879cd` 暫存於本地，尚未推送遠端）｜**下一里程碑**：**M5**（Prod 藍圖、快速上線指引與總驗收）
+> **當前進度**：**全里程碑（M0、M0.5、M1–M5）已完成**（進度 **100%，7/7**；M4 與 `engine` 競態修正 `5f69605` 已推送且 CI 全綠；M5 提交 `06338e8` / `97f0590` 暫存於本地，尚未推送遠端）
 
 ---
 
@@ -10,10 +10,10 @@
 
 | 倉庫名稱 | 性質 | 核心技術棧 / 版本 | 職責 |
 | :--- | :--- | :--- | :--- |
-| **[`bustabit-hub`](https://github.com/brionac626/bustabit-hub)**（本倉） | Public（M4 更新於本地） | Markdown, Mermaid, OpenAPI 3.1, HTML/CSS/JS | 專案儀表板、規格契約、數學測試向量、雙架構文件、`prod-quickstart/` |
+| **[`bustabit-hub`](https://github.com/brionac626/bustabit-hub)**（本倉） | Public（M5 更新於本地） | Markdown, Mermaid, OpenAPI 3.1, Compose, HTML | 專案儀表板、規格契約、數學測試向量、雙架構文件、`prod-quickstart/` |
 | **[`payment-mock-service`](https://github.com/brionac626/payment-mock-service)** | Public（策略 B，已合併 `main` `bfc69e2`） | **Go `1.27.5`**, Echo v4, SQLite/Postgres/Memory | 獨立雙向 Mock 金流微服務（既有 Pay-in + M0.5 Payouts 出金與 Outbox Webhook） |
-| **[`bustabit-backend`](https://github.com/brionac626/bustabit-backend)** | Public（M4 本地 `59346d0`，遠端 `ba2ad55`） | **Go `1.27.5`**, 純 Go SQLite WAL, WebSocket | 權威遊戲引擎、反向雜湊鏈、整數帳本、即時聊天、Bots、對接 `pkg/mockpay` |
-| **[`bustabit-frontend`](https://github.com/brionac626/bustabit-frontend)** | Public（M4 本地 `3b879cd`，遠端 `ce1b44c`） | Node 22, React, Vite, TypeScript, Canvas, Web Crypto | 60fps 動態曲線、手動/自動下注策略、即時聊天室、錢包出入金、前端獨立驗證器 |
+| **[`bustabit-backend`](https://github.com/brionac626/bustabit-backend)** | Public（M5 本地 `06338e8`，遠端 `5f69605`） | **Go `1.27.5`**, 純 Go SQLite WAL, WebSocket, Docker | 權威遊戲引擎、反向雜湊鏈、整數帳本、即時聊天、Bots、`/metrics`、`pkg/mockpay` |
+| **[`bustabit-frontend`](https://github.com/brionac626/bustabit-frontend)** | Public（M5 本地 `97f0590`，遠端 `3b879cd`） | Node 22, React, Vite, TS, Canvas, Web Crypto, Nginx | 60fps 動態曲線、Auto-Bet、聊天室、錢包介面、獨立驗證器、Nginx 代理容器 |
 
 ---
 
@@ -26,8 +26,8 @@
 | **M1** | ✅ 已完成 | 後端核心引擎、整數帳本與 Provably Fair | ✅ 已隨節點 2 推送 (`3084b78`) | `backend` |
 | **M2** | ✅ 已完成 | 即時同步與核心可玩循環（Playable Core） | ✅ 推送節點 2 (`59498a4` / `17160f6`) | `backend`, `frontend` |
 | **M3** | ✅ 已完成 | 雙向出入金整合與帳務閉環 | ✅ 已推送且 CI 全綠 (`ba2ad55` / `ce1b44c`) | `backend`, `frontend` |
-| **M4** | ✅ 已完成 | 亮點功能全量整合（聊天室、Bots、Auto-Bet、驗證器） | 本地已提交 (`59346d0` / `3b879cd`)，待確認推送 | `backend`, `frontend` |
-| **M5** | ⏭️ 下一步 | Prod 藍圖、快速上線指引與總驗收 | — | `hub`, `backend`, `frontend` |
+| **M4** | ✅ 已完成 | 亮點功能全量整合（聊天室、Bots、Auto-Bet、驗證器） | ✅ 已推送且 CI 全綠 (`5f69605` / `3b879cd`) | `backend`, `frontend` |
+| **M5** | ✅ 已完成 | Prod 藍圖、快速上線指引與總驗收 | 本地已提交 (`06338e8` / `97f0590`)，待確認推送 | `hub`, `backend`, `frontend` |
 
 ---
 

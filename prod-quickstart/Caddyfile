@@ -1,0 +1,46 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' wss://{$DOMAIN} https://{$DOMAIN}; img-src 'self' data:; frame-ancestors 'none'"
+		-Server
+	}
+
+	handle /metrics {
+		respond "Forbidden" 403
+	}
+
+	handle /ws {
+		reverse_proxy bustabit-backend:8080
+	}
+
+	handle /api/* {
+		reverse_proxy bustabit-backend:8080
+	}
+
+	handle /healthz {
+		reverse_proxy bustabit-backend:8080
+	}
+
+	handle /readyz {
+		reverse_proxy bustabit-backend:8080
+	}
+
+	handle {
+		reverse_proxy bustabit-frontend:80
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

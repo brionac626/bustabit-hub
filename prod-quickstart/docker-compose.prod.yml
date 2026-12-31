@@ -1,0 +1,169 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      bustabit-frontend:
+        condition: service_healthy
+      bustabit-backend:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - edge
+      - internal
+
+  bustabit-frontend:
+    build:
+      context: ${FRONTEND_CONTEXT:-../../bustabit-frontend}
+    restart: unless-stopped
+    depends_on:
+      bustabit-backend:
+        condition: service_healthy
+    environment:
+      BACKEND_UPSTREAM: bustabit-backend:8080
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+    networks:
+      - internal
+
+  bustabit-backend:
+    build:
+      context: ${BACKEND_CONTEXT:-../../bustabit-backend}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      DB_PATH: /data/bustabit.db
+      AUTO_SEED_CHAIN: ${AUTO_SEED_CHAIN:-false}
+      AUTO_SEED_LENGTH: ${AUTO_SEED_LENGTH:-10000}
+      AUTO_SEED_SALT_HEX: ${AUTO_SEED_SALT_HEX:-}
+      CORS_ORIGIN: https://${DOMAIN}
+      BOTS_ENABLED: ${BOTS_ENABLED:-false}
+      BOTS_COUNT: ${BOTS_COUNT:-0}
+      WAITING_DURATION_MS: ${WAITING_DURATION_MS:-5000}
+      CRASHED_DURATION_MS: ${CRASHED_DURATION_MS:-3000}
+      HEARTBEAT_INTERVAL_MS: ${HEARTBEAT_INTERVAL_MS:-300}
+      WELCOME_BALANCE_MINOR: ${WELCOME_BALANCE_MINOR:-0}
+      CHAT_BIG_WIN_X100: ${CHAT_BIG_WIN_X100:-1000}
+      # Reserved for Production Hexagonal Adapters (see docs/05-mvp-to-prod-guide.md):
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      JWT_SECRET: ${JWT_SECRET}
+      PAYMENT_MODE: ${PAYMENT_MODE:-live}
+      PAYMENT_MOCK_API_KEY: ${PAYMENT_API_KEY}
+      PAYMENT_MOCK_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET}
+      PUBLIC_WEBHOOK_URL: https://${DOMAIN}/api/v1/webhooks/payment
+      FRONTEND_RETURN_URL: https://${DOMAIN}/?wallet=return
+      MAX_BET_MINOR: ${MAX_BET_MINOR:-1000000}
+      MAX_PROFIT_PER_ROUND_MINOR: ${MAX_PROFIT_PER_ROUND_MINOR:-5000000}
+    expose:
+      - "8080"
+    volumes:
+      - bustabit_prod_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks:
+      - internal
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=${REDIS_PASSWORD} redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    restart: unless-stopped
+    depends_on:
+      - bustabit-backend
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks:
+      - internal
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3001:3000"
+    networks:
+      - internal
+
+volumes:
+  caddy_data:
+  caddy_config:
+  bustabit_prod_data:
+  postgres_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  edge:
+    driver: bridge
+  internal:
+    driver: bridge
