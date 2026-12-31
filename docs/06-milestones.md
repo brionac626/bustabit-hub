@@ -93,8 +93,8 @@
 
 ---
 
-### M5 — Prod 藍圖、快速上線指引與總驗收（✅ 已完成｜本地已提交，待確認推送）
-- **涵蓋倉庫**：`bustabit-hub`（本地更新）、`bustabit-backend`（`06338e8`）、`bustabit-frontend`（`97f0590`）
+### M5 — Prod 藍圖、快速上線指引與總驗收（✅ 已完成｜✅ 已推送且 CI 全綠）
+- **涵蓋倉庫**：`bustabit-hub`（`2bce69b`）、`bustabit-backend`（`06338e8`、`ef8b30d`）、`bustabit-frontend`（`97f0590`、`1bdcf11`）、`payment-mock-service`（`bc4ee01`）
 - **交付物**：
   - [x] `bustabit-hub/prod-quickstart/`：`demo/merchants.demo.yaml`、`docker-compose.demo.yml`、`docker-compose.prod.yml`、`Caddyfile`、`monitoring/prometheus.yml`、`monitoring/grafana/provisioning/datasources/prometheus.yml`、`.env.prod.example`、`scripts/prod-preflight.sh`、`scripts/demo-smoke.sh`、`SEEDING-EVENT-SOP.md`。
   - [x] `bustabit-backend`：Go `1.27.5` 多階段 `Dockerfile`（含 `server` 與 `seedgen`，`alpine:3.21` 非 root）、`.dockerignore`、`BUSTABIT_DB_PATH` / `AUTO_SEED_SALT_HEX` 環境變數支援、零依賴 Prometheus `GET /metrics` 端點與 CI Docker 建置檢查。
@@ -104,6 +104,7 @@
   - [x] `docker-compose.demo.yml` 一鍵拉起三服務健康運行，通過 `demo-smoke.sh`（Nginx 代理、`/metrics`、雙向入金 `$50` 與出金 `$25` Webhook、Bots、零洩漏、WS 聊天）、`prod-preflight.sh --live-only`、容器化 `/app/seedgen` 與 `http://localhost:3000` 瀏覽器 QA（`0` active app errors）。
   - [x] `docker-compose.prod.yml config --quiet`、`caddy validate`（Valid configuration）與 `prod-preflight.sh` 正反向測試（`27 passed, 0 failed`）全綠。
   - [x] 前後端靜態檢查、單元/競態測試與 Docker 映像建置（`bustabit-backend:m5`、`bustabit-frontend:m5`）及 `bustabit-hub` `make validate` 全綠。
+  - [x] M5 推送與全倉庫 GitHub Actions 升級至原生 Node 24 **`v7`**（`checkout@v7`、`setup-go@v7`、`setup-node@v7`），CI 全綠零棄用警告：`bustabit-backend`（[`52919994434`](https://github.com/brionac626/bustabit-backend/actions/runs/52919994434)）、`bustabit-frontend`（[`52919999977`](https://github.com/brionac626/bustabit-frontend/actions/runs/52919999977)）、`payment-mock-service`（[`52920009378`](https://github.com/brionac626/payment-mock-service/actions/runs/52920009378)）。
 
 ---
 

@@ -14,12 +14,12 @@
   "repos": [
     {
       "name": "bustabit-hub",
-      "kind": "Public（本地已更新 M5）",
+      "kind": "Public（已同步最新）",
       "stack": "Markdown / Mermaid / OpenAPI 3.1 / Compose / HTML",
       "role": "中樞規格、儀表板、雙架構藍圖、黃金向量與 Prod 快速建置指引",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "M5 本地已更新（遠端 4de12ab）"
+      "pushCheckpoint": "M5 已推送（含最終 CI 狀態同步）"
     },
     {
       "name": "payment-mock-service",
@@ -28,25 +28,25 @@
       "role": "獨立雙向 Mock 金流微服務（Pay-in v1 + M0.5 Payout 出金）",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "PR #1 已合併 (bfc69e2)"
+      "pushCheckpoint": "已推送 bc4ee01（Actions v7 CI 綠）"
     },
     {
       "name": "bustabit-backend",
-      "kind": "Public（本地已提交 M5）",
+      "kind": "Public（已推送 M5）",
       "stack": "Go 1.27.5 / SQLite WAL / WebSocket / Docker",
       "role": "權威遊戲引擎、反向雜湊鏈、整數帳本、聊天室、Bots、/metrics、pkg/mockpay",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "M5 本地 06338e8（遠端 5f69605 CI 綠）"
+      "pushCheckpoint": "已推送 ef8b30d（Actions v7 CI 綠）"
     },
     {
       "name": "bustabit-frontend",
-      "kind": "Public（本地已提交 M5）",
+      "kind": "Public（已推送 M5）",
       "stack": "React / Vite / TS / Canvas / Web Crypto / Nginx",
       "role": "60fps 動態曲線、Auto-Bet、聊天室、錢包介面、獨立驗證器、Nginx 容器",
       "status": "completed",
       "branch": "main",
-      "pushCheckpoint": "M5 本地 97f0590（遠端 3b879cd CI 綠）"
+      "pushCheckpoint": "已推送 1bdcf11（Actions v7 CI 綠）"
     }
   ],
   "milestones": [
@@ -141,14 +141,14 @@
       "id": "M5",
       "title": "Prod 藍圖、快速上線指引與總驗收",
       "status": "completed",
-      "pushNode": "本地已提交 (06338e8 / 97f0590)",
-      "repos": ["bustabit-hub", "bustabit-backend", "bustabit-frontend"],
-      "summary": "交付 prod-quickstart/ 全套 Demo 與 VPS 準生產 Compose、Caddyfile、Prometheus/Grafana 監控、preflight/smoke 腳本、Seeding Event SOP 與前後端多階段 Dockerfile（Go 1.27.5 / Nginx 1.27），通過完整容器化 E2E 驗收。",
+      "pushNode": "已推送且 Actions v7 CI 全綠 (ef8b30d / 1bdcf11 / bc4ee01)",
+      "repos": ["bustabit-hub", "bustabit-backend", "bustabit-frontend", "payment-mock-service"],
+      "summary": "交付 prod-quickstart/ 全套 Demo 與 VPS 準生產 Compose、Caddyfile、Prometheus/Grafana 監控、preflight/smoke 腳本、Seeding Event SOP 與前後端多階段 Dockerfile（Go 1.27.5 / Nginx 1.27）；全倉庫 GitHub Actions 升級至原生 Node 24 v7 且 CI 全綠零警告。",
       "dod": [
         { "text": "docker-compose.demo.yml 與 docker-compose.prod.yml + Caddyfile（Valid configuration）", "done": true },
         { "text": "prod-preflight.sh 自動檢核腳本（正反向 27/0）與 SEEDING-EVENT-SOP.md", "done": true },
         { "text": "backend（Go 1.27.5 + /metrics）/ frontend（Nginx 1.27 代理）多階段 Dockerfile", "done": true },
-        { "text": "容器化端到端 demo-smoke.sh、seedgen CLI、瀏覽器 QA 通過，儀表板進度更新至 100%", "done": true }
+        { "text": "容器化 demo-smoke.sh、seedgen CLI、瀏覽器 QA 與三倉 Actions v7 CI 全綠，進度 100%", "done": true }
       ]
     }
   ],
